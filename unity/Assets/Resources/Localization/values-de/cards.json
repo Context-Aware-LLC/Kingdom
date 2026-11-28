@@ -117,8 +117,8 @@
   },
   "152": {
     "name": "Frostwelle",
-    "text": "Verursache {dmg:2} Schaden an allen feindlichen Dienern.",
-    "src": "83a10ef83f15be04"
+    "text": "{kw:drown:imp} alle Diener.",
+    "src": "081991d2b04e21f0"
   },
   "153": {
     "name": "Versengen",
@@ -137,8 +137,8 @@
   },
   "156": {
     "name": "Sog der Tiefe",
-    "text": "Vernichte einen Diener.",
-    "src": "768260aa46171aa5"
+    "text": "Verwandle einen Diener in ein {card:1024}.",
+    "src": "19986e6114dd80f7"
   },
   "157": {
     "name": "Marens Tiefseehandel",
@@ -187,8 +187,8 @@
   },
   "166": {
     "name": "Versteinern",
-    "text": "Vernichte einen Diener.",
-    "src": "b7b335bb45d85f82"
+    "text": "Verwandle einen Diener in einen {card:1060}.",
+    "src": "397d804ee8150a22"
   },
   "167": {
     "name": "Glut schüren",
@@ -202,8 +202,8 @@
   },
   "169": {
     "name": "Raureifpeitsche",
-    "text": "Verursache {dmg:2} Schaden an einem Diener.",
-    "src": "1a548c2e4970b395"
+    "text": "Verursache {dmg:4} Schaden an einem beschädigten Diener.",
+    "src": "839e26039be81a20"
   },
   "170": {
     "name": "Schnappbolzen",
@@ -272,8 +272,8 @@
   },
   "183": {
     "name": "Segen der Erde",
-    "text": "Gib allen befreundeten Dienern +2/+0.",
-    "src": "19852052312445c3"
+    "text": "Gib allen befreundeten Dienern mit {kw:bulwark} +2/+0.",
+    "src": "b462ed84438f6ba5"
   },
   "184": {
     "name": "Stampfen",
@@ -497,8 +497,8 @@
   },
   "228": {
     "name": "Schuttwurf",
-    "text": "Verursache {dmg:1} Schaden an allen feindlichen Dienern.",
-    "src": "1bcb03d37720fc1e"
+    "text": "Verursache {dmg:1} Schaden an allen Dienern.",
+    "src": "b51e013ae4ef9f06"
   },
   "229": {
     "name": "Schwur des Warts",
@@ -555,8 +555,8 @@
   },
   "1003": {
     "name": "Schlackendrache",
-    "text": "",
-    "src": "222d9256abea55a8"
+    "text": "{label:damaged}: Erhalte +2/+0.",
+    "src": "b0c2525a5dbf65bb"
   },
   "1004": {
     "name": "Gezeitennovize",
@@ -731,8 +731,8 @@
   },
   "1038": {
     "name": "Altwurzelkoloss",
-    "text": "",
-    "src": "5ff0eaa0cb25db23"
+    "text": "Erhalte 1 leeren Manakristall.",
+    "src": "eb6bd6c28f45516b"
   },
   "1039": {
     "name": "Kronendachseherin",
@@ -807,8 +807,8 @@
   },
   "1053": {
     "name": "Gletscherleviathan",
-    "text": "{kw:drown:imp} alle feindlichen Diener.",
-    "src": "8c8610a898cce2b3"
+    "text": "Vernichte alle beschädigten feindlichen Diener.",
+    "src": "cc62087eac7956b8"
   },
   "1054": {
     "name": "Aschenfall-Lindwurm",
@@ -905,8 +905,8 @@
   },
   "1072": {
     "name": "Schattenpirscher",
-    "text": "{kw:shroud}.",
-    "src": "d3c2920016856d09"
+    "text": "{kw:shroud}. Erhalte zu Beginn deines Zuges +1/+0.",
+    "src": "f4b1ad1f324e531d"
   },
   "1073": {
     "name": "Giftnatter",
@@ -930,13 +930,13 @@
   },
   "1077": {
     "name": "Felsenhaut",
-    "text": "{kw:bulwark}.",
-    "src": "80301289cc358145"
+    "text": "{kw:bulwark}. {label:damaged}: Erhalte +1/+0.",
+    "src": "7da0f9b565adac85"
   },
   "1078": {
     "name": "Felsgolem",
-    "text": "{kw:bulwark}.",
-    "src": "25738e366b96cd4b"
+    "text": "{kw:bulwark}. {label:damaged}: Erhalte 1 Rüstung.",
+    "src": "699abdce70fff8c5"
   },
   "1079": {
     "name": "Granitwächter",
@@ -960,13 +960,13 @@
   },
   "1083": {
     "name": "Duras, der Eisenberg",
-    "text": "{kw:overwhelm}, {kw:skirmish}.",
-    "src": "c480dd6e3f1990c6"
+    "text": "{kw:overwhelm}, {kw:skirmish}. {label:attack}: Erhalte 3 Rüstung.",
+    "src": "155d98d74da3f2c9"
   },
   "1084": {
     "name": "Funkenwichtel",
-    "text": "{kw:fervor}.",
-    "src": "aea8fd6bd58b7503"
+    "text": "{label:toll}: Füge deiner Hand „{card:158}“ hinzu.",
+    "src": "ac5d13f28d5e3404"
   },
   "1085": {
     "name": "Böengeist",
@@ -1056,13 +1056,13 @@
   },
   "1102": {
     "name": "Verbrühter Schläger",
-    "text": "{kw:skirmish}. Verursache {dmg:1} Schaden an einem Diener.",
-    "src": "4caf8584e7e09010"
+    "text": "{kw:skirmish}. Verursache {dmg:1} Schaden an einem Diener, oder {dmg:2}, wenn dein Held in diesem Zug Schaden erlitten hat.",
+    "src": "d1c9203118b6cc72"
   },
   "1103": {
     "name": "Schlackenplattengolem",
-    "text": "{kw:overwhelm}.",
-    "src": "b8b57cddea48f37c"
+    "text": "Verursache {dmg:1} Schaden, oder {dmg:4}, wenn dein Held in diesem Zug Schaden erlitten hat.",
+    "src": "ec6f10018eb86b4b"
   },
   "1104": {
     "name": "Speerspitzendrache",
@@ -1141,8 +1141,8 @@
   },
   "1119": {
     "name": "Großwurzelsprecher",
-    "text": "{kw:arcane_surge}.",
-    "src": "97b611a3e905f641"
+    "text": "Gib zu Beginn deines Zuges allen befreundeten {tribe:fey:plural:dat} +1/+1.",
+    "src": "c0599531722c664b"
   },
   "1120": {
     "name": "Welttitan",
@@ -1176,8 +1176,8 @@
   },
   "1126": {
     "name": "Brückenwärter",
-    "text": "{kw:bulwark}, {kw:lifedrain}.",
-    "src": "d97a357829e0798e"
+    "text": "{kw:bulwark}. {label:aura}: Gib allen feindlichen Dienern -1/+0.",
+    "src": "a7c5fbb5121508a6"
   },
   "1127": {
     "name": "Aric, Erster unter Vielen",
@@ -1304,8 +1304,8 @@
   },
   "1151": {
     "name": "Dornsprossjunges",
-    "text": "",
-    "src": "c84af599772e3b30"
+    "text": "Verwandle diesen Diener zu Beginn deines Zuges in eine {card:1045}.",
+    "src": "ed8d5525d9cdb668"
   },
   "1152": {
     "name": "Wildwuchsdryade",
@@ -1399,8 +1399,8 @@
   },
   "1170": {
     "name": "Unzerbrechliche Mauer",
-    "text": "{kw:bulwark}.",
-    "src": "c0716715cbcaaa6c"
+    "text": "{kw:bulwark}. {label:damaged}: Verursache {dmg:1} Schaden am feindlichen Helden.",
+    "src": "cb94761893c0e1c5"
   },
   "1171": {
     "name": "Aldric der Befestiger",
@@ -1419,8 +1419,8 @@
   },
   "1174": {
     "name": "Sturmkanalisierer",
-    "text": "{kw:arcane_surge}.",
-    "src": "7426d91a5eebdb1e"
+    "text": "{label:spell_cast}: Verursache {dmg:1} Schaden an einem zufälligen Feind.",
+    "src": "3d8816e34cdce656"
   },
   "1175": {
     "name": "Voltawächter",
@@ -1429,8 +1429,8 @@
   },
   "1176": {
     "name": "Vael, Herold des Sturms",
-    "text": "{kw:doublestrike}. Verursache {dmg:1} Schaden an allen Feinden.",
-    "src": "8395a42f9d214268"
+    "text": "{kw:doublestrike}. {label:spell_cast}: Erhalte +1/+1.",
+    "src": "9a50a24fdbd9bb0e"
   },
   "1177": {
     "name": "Knisterwichtel",

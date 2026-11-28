@@ -1307,7 +1307,9 @@ namespace Kingdom.Core.Cards
                 ReturnToHandAction a => $"Return {Target(a.Target, sourcePronoun)} to {BounceDestination(a.Target)}.",
                 ReanimateAction a => $"Reanimate {Target(a.Target, sourcePronoun)}.",
                 SilenceAction a => $"{KeywordWord(Keyword.SILENCE)} {Target(a.Target, sourcePronoun)}.",
-                TransformAction a => $"Transform {Target(a.Target, sourcePronoun)} into {NamedCard(a.CardId, pool)}.",
+                // Through Copies, like Summon, so the stat-prefixed token takes its article:
+                // "into a 1/2 Tide Wisp", not "into 1/2 Tide Wisp" (identity audit, 2026-11-16).
+                TransformAction a => $"Transform {Target(a.Target, sourcePronoun)} into {Copies(1, NamedCard(a.CardId, pool))}.",
                 // NOT named through the keyword — see FrostVerb. This was `Name(Keyword.FROST)` until
                 // 2026-08-25, which is what made the action and the carrier print the same word.
                 FrostAction a => $"{LabelWord(a.Negate ? ThawVerb : FrostVerb)} {Target(a.Target, sourcePronoun)}.",
@@ -1864,7 +1866,10 @@ namespace Kingdom.Core.Cards
         private static string Copies(int count, string cardName)
         {
             if (count <= 0) throw Requires("a positive copy count");
-            if (count == 1) return Article(cardName) + " " + cardName;
+            // A name that already opens on "The" is definite and takes no second article:
+            // "Add The Spark to your hand", not "Add a The Spark" (identity audit, 2026-11-16).
+            if (count == 1)
+                return StartsWithAny(English(cardName), "The ") ? cardName : Article(cardName) + " " + cardName;
 
             // A token's name carries its stats ("1/1 Wisp"), so a numeral count runs straight into
             // them: "Summon 2 1/1 Wisps." Spelled out only when the collision is real, which keeps
@@ -1913,7 +1918,9 @@ namespace Kingdom.Core.Cards
             // whose ordinary "+s" spelling rule is simply wrong for it, not merely a class the rules
             // below don't cover. Caught when Mass Rebirth's "non-Undeads" (Sam, 2026-09-06) turned
             // out to be the second card, not the first, to print the same wrong word.
-            if (string.Equals(noun, "Undead", StringComparison.Ordinal)) return head + noun;
+            // Fey is the same: "all friendly Fey", never "Feys" (identity audit, 2026-11-16).
+            if (string.Equals(noun, "Undead", StringComparison.Ordinal)
+                || string.Equals(noun, "Fey", StringComparison.Ordinal)) return head + noun;
 
             // A sibilant ending takes "es", because the extra syllable is actually spoken: Ash,
             // Torch, Fox. Tested first — "sh" and "ch" would otherwise fall through to plain "s".

@@ -107,7 +107,7 @@ namespace Kingdom.Core.Tests.Targeting
         private static IReadOnlyList<string> Inspect(ICardDatabase db, CardDefinition card)
         {
             var findings = new List<string>();
-            GameState state = Board();
+            GameState state = Board(SeatFor(card));
             PlayerId controller = state.Players[0].Id;
             Trigger trigger = RuleSemantics.TriggerOf(card.Rules[0]);
             CardInstance carrier = Place(state, card, controller, trigger);
@@ -322,7 +322,32 @@ namespace Kingdom.Core.Tests.Targeting
         private static readonly Tribe[] Tribes = { Tribe.CONSTRUCT, Tribe.BEAST, Tribe.UNDEAD };
 
         /// <summary>
-        /// Keywords worn by two of each side's six minions, for the same reason the fillers are
+        /// Tribes a filter can name that <see cref="Tribes"/> does not cycle. Six slots cannot hold
+        /// four tribes twice, and the board cap leaves no room for more (six fillers plus the
+        /// carrier is already seven), so one of these is seated in the last slot ONLY on the board
+        /// of a card whose own filter names it — see <see cref="SeatFor"/>. Every other card sees
+        /// the cycled layout unchanged.
+        ///
+        /// <para>One seat is enough for the only such filter today, Greatroot Speaker's "all
+        /// friendly Fey": the carrier is Fey itself, so the seat makes it reach two. A card that
+        /// filters on one of these tribes WITHOUT being of it reaches one and trips
+        /// SAYS-ALL-REACHES-ONE, which is the cue to rethink this layout.</para>
+        /// </summary>
+        private static readonly Tribe[] Seatable = { Tribe.FEY };
+
+        /// <summary>The seatable tribe the card's own rules filter on, if any.</summary>
+        private static Tribe? SeatFor(CardDefinition card)
+        {
+            foreach (RuleDefinition rule in card.Rules)
+            {
+                Tribe? t = RuleSemantics.TargetOf(rule.Action)?.Filter?.Tribe;
+                if (t.HasValue && Array.IndexOf(Seatable, t.Value) >= 0) return t;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Keywords worn together by the same two of each side's six minions, for the same reason the fillers are
         /// tribed: a keyword FILTER matches nothing on a board of bare fillers, which reads as "this
         /// card can never do anything" and is really "this board has none of what it asked for".
         /// Two, not one, or "all friendly Shroud minions" reaches exactly one and trips
@@ -335,13 +360,13 @@ namespace Kingdom.Core.Tests.Targeting
         /// it asks whoever authored that card to widen the board here, and to think about what the
         /// keyword does to everything else being swept while they do.</para>
         /// </summary>
-        private static readonly Keyword[] WornKeywords = { Keyword.SHROUD };
+        private static readonly Keyword[] WornKeywords = { Keyword.SHROUD, Keyword.BULWARK };
 
         private static IEnumerable<CardDefinition> Fillers()
         {
             for (int i = 0; i < 64; i++)
             {
-                foreach (Tribe tribe in Tribes)
+                foreach (Tribe tribe in Tribes.Concat(Seatable))
                     yield return Filler(FixtureCard.Id($"dummy_{tribe}_{i:00}"), CardType.MINION, tribe);
                 yield return Filler(FixtureCard.Id($"dummy_{i:00}"), CardType.MINION);
                 yield return Filler(FixtureCard.Id($"dummy_w{i:00}"), CardType.WEAPON);
@@ -357,7 +382,7 @@ namespace Kingdom.Core.Tests.Targeting
             flavorText: "", artId: FixtureCard.Handle(id), setId: SetId.CORE,
             collectible: false, tribe: tribe, factionId: "");
 
-        private static GameState Board()
+        private static GameState Board(Tribe? seat)
         {
             var p0Id = new PlayerId("p0");
             var p1Id = new PlayerId("p1");
@@ -376,17 +401,18 @@ namespace Kingdom.Core.Tests.Targeting
                 {
                     int id = next++;
                     var worn = new HashSet<Keyword>();
-                    if (i % 3 == 1) worn.Add(WornKeywords[(i / 3) % WornKeywords.Length]);
+                    if (i % 3 == 1) worn.UnionWith(WornKeywords);
                     // Tribed on purpose: a tribe FILTER matches nothing on a board of untribed
                     // fillers, which reads as "this card can never do anything" and is really
                     // "this board has none of what it asked for".
-                    player.Board.Add(new CardInstance(new InstanceId(id), FixtureCard.Id($"dummy_{Tribes[i % Tribes.Length]}_{id:00}"), player.Id)
+                    player.Board.Add(new CardInstance(new InstanceId(id), FixtureCard.Id($"dummy_{(i == 5 && seat.HasValue ? seat.Value : Tribes[i % Tribes.Length])}_{id:00}"), player.Id)
                     {
                         Zone = Zone.Board,
                         Position = i,
                         CurrentAttack = 2,
                         MaxHealth = 4,
-                        CurrentHealth = i == 0 ? 2 : 4,
+                        // Two damaged per side, so "all damaged enemy minions" reaches more than one.
+                        CurrentHealth = i == 0 || i == 3 ? 2 : 4,
                         Keywords = worn,
                     });
                 }
