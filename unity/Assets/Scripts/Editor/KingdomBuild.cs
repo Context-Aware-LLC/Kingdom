@@ -66,8 +66,9 @@ namespace Kingdom.Editor
         /// upload key instead -- see <see cref="PlaySigning"/>.</para>
         ///
         /// <para><b>ARM64 is not a preference and there is no x86_64 build to reach for.</b>
-        /// Unity 6000.5.1f1 ships no Android x86_64 runtime — <c>Variations/il2cpp/Release/Libs</c>
-        /// holds <c>arm64-v8a</c>, <c>armeabi-v7a</c> and <c>armv9</c> and nothing else — so
+        /// Unity 6 ships no Android x86_64 runtime — in 6000.5.1f1, 6000.6.4f1 and 6000.7.0b7
+        /// (rechecked 2026-11-28) <c>Variations/il2cpp/Release/Libs</c> holds <c>arm64-v8a</c>,
+        /// <c>armeabi-v7a</c> and <c>armv9</c> and nothing else, and Hub offers no module for it — so
         /// setting <c>AndroidArchitecture.X86_64</c> leaves the architecture set empty and the
         /// build dies in <c>PrepareForBuild</c> with <i>"Target architecture not specified"</i>,
         /// a message that names neither x86_64 nor the missing libs. The enum member still

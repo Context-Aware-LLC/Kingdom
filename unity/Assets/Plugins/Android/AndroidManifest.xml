@@ -23,17 +23,17 @@
      There are exactly FOUR deliberate deviations from that base. Anything else is drift:
        1. The second and third intent-filters below: the emberfall://auth deep link (NOR-246),
           ADDITIVE and confirmed present in the built manifest, and emberfall://friend (#424, the
-          shared friend link), the same kind and UNVERIFIED against a built manifest.
+          shared friend link), the same kind. Both confirmed in the 0.0.24 (41) Play AAB.
        2. android:screenOrientation="sensorLandscape" on the activity, which the base had as
           "fullUser" (NOR-283). INERT — see the table above; the build takes reverseLandscape from
           PlayerSettings.defaultInterfaceOrientation. Landscape boot works because BOTH values are
           landscape, not because of this line. Keep them in agreement, but fix orientation in
           PlayerSettings.
        3. android:allowBackup="false" on <application>, which the base does not set at all
-          (2026-08-29). The reason is on the tag itself. Additive, so it should survive — but it
-          post-dates the last build and is UNVERIFIED against a built manifest.
+          (2026-08-29). The reason is on the tag itself. Additive; confirmed in the 0.0.24 (41)
+          Play AAB.
        4. The android.hardware.screen.landscape <uses-feature required="false"> (2026-11-21).
-          ADDITIVE; the reason is on the line itself. UNVERIFIED against a built manifest.
+          ADDITIVE; the reason is on the line itself. Confirmed in the 0.0.24 (41) Play AAB.
      Regenerate this base by re-running an Android build if the Unity/Android Gradle version ever
      changes and this drifts from what Unity would generate on its own — and re-apply all four
      deviations above by hand when you do. -->
