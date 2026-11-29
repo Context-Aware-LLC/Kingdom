@@ -505,13 +505,13 @@ namespace Kingdom.Editor
         /// builds the Addressables content either. The player then fails
         /// <see cref="RemoteBackgroundContent"/>'s guard (cloud build 6, 2026-11-28: "Remote
         /// backgrounds have not been published"), and would ship without its catalog if it did
-        /// not. A cloud machine never ran the publisher, so its bundles are checked against the
-        /// live URLs instead of a local receipt.
+        /// not. A cloud machine never ran the publisher, so it publishes what it built (see
+        /// <see cref="RemoteBackgroundContent.PublishMissingAndRecord"/>).
         /// </summary>
         internal static void BuildCloudContent()
         {
             BuildAddressables(clean: false, requirePublished: false);
-            RemoteBackgroundContent.VerifyPublicAndRecord();
+            RemoteBackgroundContent.PublishMissingAndRecord();
         }
 
 #if UNITY_CLOUD_BUILD
