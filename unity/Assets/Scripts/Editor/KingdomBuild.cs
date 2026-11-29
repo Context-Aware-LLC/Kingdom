@@ -499,6 +499,30 @@ namespace Kingdom.Editor
         [MenuItem("Kingdom/Build/Background Content (active platform)")]
         public static void BuildBackgroundContent() => BuildAddressables(clean: false, requirePublished: false);
 
+        /// <summary>
+        /// Unity Build Automation calls BuildPipeline.BuildPlayer itself, so none of the entry
+        /// points above run there, and with <c>m_BuildAddressablesWithPlayerBuild: 0</c> nothing
+        /// builds the Addressables content either. The player then fails
+        /// <see cref="RemoteBackgroundContent"/>'s guard (cloud build 6, 2026-11-28: "Remote
+        /// backgrounds have not been published"), and would ship without its catalog if it did
+        /// not. A cloud machine never ran the publisher, so its bundles are checked against the
+        /// live URLs instead of a local receipt.
+        /// </summary>
+        internal static void BuildCloudContent()
+        {
+            BuildAddressables(clean: false, requirePublished: false);
+            RemoteBackgroundContent.VerifyPublicAndRecord();
+        }
+
+#if UNITY_CLOUD_BUILD
+        /// <summary>Runs <see cref="BuildCloudContent"/> ahead of the publication guard (order 100).</summary>
+        private sealed class CloudBuildContent : IPreprocessBuildWithReport
+        {
+            public int callbackOrder => 50;
+            public void OnPreprocessBuild(BuildReport report) => BuildCloudContent();
+        }
+#endif
+
         private static void BuildAddressables(bool clean = true, bool requirePublished = true)
         {
             RequireSavedScenes();

@@ -111,6 +111,40 @@ namespace Kingdom.Editor
             }
         }
 
+        /// <summary>
+        /// The receipt's job, done against the live URLs: every bundle in this build's manifest
+        /// must already be served with these exact bytes. For a machine that never ran the
+        /// publisher (Unity Build Automation), so the receipt is written only after the check.
+        /// It never uploads — publishing stays with publish_background_content.py.
+        /// </summary>
+        public static void VerifyPublicAndRecord()
+        {
+            string manifestPath = Path.Combine(OutputDirectory(), "background-content.json");
+            var manifest = JsonUtility.FromJson<Manifest>(File.ReadAllText(manifestPath));
+            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(120) };
+            // Cloudflare rejects a client with no User-Agent, as the publisher script found.
+            http.DefaultRequestHeaders.UserAgent.ParseAdd(
+                "KingdomOfBadIdeas-ContentVerifier/1.0 (+https://kingdomofbadideas.com)");
+            foreach (var bundle in manifest.bundles)
+            {
+                string url = manifest.baseUrl + "/" + bundle.file;
+                using var response = http.GetAsync(url).GetAwaiter().GetResult();
+                if (!response.IsSuccessStatusCode)
+                    throw new BuildFailedException(
+                        $"Remote background not published ({(int)response.StatusCode}): {url}. This build "
+                        + "produced bundles the CDN does not have; publish them from a local build of this "
+                        + "platform with Kingdom/Build/Background Content and publish_background_content.py --publish.");
+                byte[] body = response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult();
+                using var sha = SHA256.Create();
+                string served = BitConverter.ToString(sha.ComputeHash(body)).Replace("-", "").ToLowerInvariant();
+                if (body.LongLength != bundle.bytes || served != bundle.sha256)
+                    throw new BuildFailedException($"Remote background differs from this build's bundle: {url}");
+            }
+            string receipt = JsonUtility.ToJson(new Receipt { manifestSha256 = Digest(manifestPath) }, true);
+            File.WriteAllText(manifestPath + ".published.json", receipt + "\n", new UTF8Encoding(false));
+            Debug.Log($"[BackgroundContent] {manifest.bundles.Length} remote bundles verified at {manifest.baseUrl}");
+        }
+
         private static string Digest(string path)
         {
             using var sha = SHA256.Create();
