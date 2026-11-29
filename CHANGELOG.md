@@ -3,6 +3,24 @@
 All notable changes to Kingdom of Bad Ideas are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.25] - 2026-11-28
+
+### Added
+- The game is now available in Latin-American Spanish. A phone set to Spanish picks it
+  automatically, and Settings lists it as Español (Latinoamérica).
+- "See the odds" on a pack's page in the shop shows the chance of each rarity, what every
+  pack guarantees, and how duplicates are handled.
+
+### Changed
+- German now covers the text that was still in English, including the reserved player names.
+
+### Fixed
+- Losing because you missed two turns now says so, instead of showing the ordinary defeat
+  line.
+- When a deck is refused at the start of a match, the message names the card and explains
+  why, in your language. Sign-in errors are worded in your language too, and a lost
+  connection at sign-in now says you are offline.
+
 ## [0.0.24] - 2026-11-21
 
 ### Fixed

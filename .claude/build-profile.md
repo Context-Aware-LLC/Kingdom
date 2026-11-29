@@ -78,7 +78,10 @@ APK generated from it with bundletool (`Phone/Play/`).
 | APK from a Play bundle | `Phone/Play/` | `{B}-play-phone.apk` (split set: `.apks`) | `{B}-play-phone` |
 
 - Companions: `{stem}-IL2CPP.symbols.zip` and, when minified, `{stem}-mapping.txt`. A Play set
-  is all three files. `-PlayRelease` writes no symbols zip, and Gradle's
+  is four files: those two, the AAB, and `{B}-whatsnew.txt` (Play release notes, the skill's
+  step 8.2; package `com.contextaware.kobi`). Its languages are the Play listing's, cached in
+  `.claude/play-languages.txt` by `play-publish.py skeleton`. The app's own languages (`Loc.Targets` in
+  `unity/Assets/Scripts/Presentation/Loc.cs`) need not match the listing. `-PlayRelease` writes no symbols zip, and Gradle's
   `extractReleaseNativeSymbolTables` output can be days stale: build the zip from the Sentry
   job's `payload/unity-symbols/arm64-v8a/` (libil2cpp, libunity) plus `llvm-objcopy --strip-debug`
   of `Library/Bee/Android/Prj/IL2CPP/Gradle/launcher/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/arm64-v8a/`,

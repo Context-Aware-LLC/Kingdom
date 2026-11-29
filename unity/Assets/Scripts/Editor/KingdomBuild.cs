@@ -66,8 +66,9 @@ namespace Kingdom.Editor
         /// upload key instead -- see <see cref="PlaySigning"/>.</para>
         ///
         /// <para><b>ARM64 is not a preference and there is no x86_64 build to reach for.</b>
-        /// Unity 6000.5.1f1 ships no Android x86_64 runtime — <c>Variations/il2cpp/Release/Libs</c>
-        /// holds <c>arm64-v8a</c>, <c>armeabi-v7a</c> and <c>armv9</c> and nothing else — so
+        /// Unity 6 ships no Android x86_64 runtime — in 6000.5.1f1, 6000.6.4f1 and 6000.7.0b7
+        /// (rechecked 2026-11-28) <c>Variations/il2cpp/Release/Libs</c> holds <c>arm64-v8a</c>,
+        /// <c>armeabi-v7a</c> and <c>armv9</c> and nothing else, and Hub offers no module for it — so
         /// setting <c>AndroidArchitecture.X86_64</c> leaves the architecture set empty and the
         /// build dies in <c>PrepareForBuild</c> with <i>"Target architecture not specified"</i>,
         /// a message that names neither x86_64 nor the missing libs. The enum member still
@@ -497,6 +498,36 @@ namespace Kingdom.Editor
 
         [MenuItem("Kingdom/Build/Background Content (active platform)")]
         public static void BuildBackgroundContent() => BuildAddressables(clean: false, requirePublished: false);
+
+        /// <summary>
+        /// Unity Build Automation calls BuildPipeline.BuildPlayer itself, so none of the entry
+        /// points above run there, and with <c>m_BuildAddressablesWithPlayerBuild: 0</c> nothing
+        /// builds the Addressables content either. The player then fails
+        /// <see cref="RemoteBackgroundContent"/>'s guard (cloud build 6, 2026-11-28: "Remote
+        /// backgrounds have not been published"), and would ship without its catalog if it did
+        /// not. A cloud machine never ran the publisher, so it publishes what it built (see
+        /// <see cref="RemoteBackgroundContent.PublishMissingAndRecord"/>).
+        /// </summary>
+        internal static void BuildCloudContent()
+        {
+            BuildAddressables(clean: false, requirePublished: false);
+            RemoteBackgroundContent.PublishMissingAndRecord();
+        }
+
+#if UNITY_CLOUD_BUILD
+        /// <summary>
+        /// Runs <see cref="BuildCloudContent"/> BEFORE the player build starts. Not an
+        /// IPreprocessBuildWithReport: inside one, Unity refuses with "Cannot build asset bundles
+        /// while a build is in progress" (cloud build 7). PrepareForBuild is where Addressables
+        /// does the same; order -100 puts this ahead of its processor (order 1), which copies the
+        /// built catalog into the player.
+        /// </summary>
+        private sealed class CloudBuildContent : BuildPlayerProcessor
+        {
+            public override int callbackOrder => -100;
+            public override void PrepareForBuild(BuildPlayerContext buildPlayerContext) => BuildCloudContent();
+        }
+#endif
 
         private static void BuildAddressables(bool clean = true, bool requirePublished = true)
         {
