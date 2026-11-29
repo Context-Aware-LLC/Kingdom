@@ -515,11 +515,17 @@ namespace Kingdom.Editor
         }
 
 #if UNITY_CLOUD_BUILD
-        /// <summary>Runs <see cref="BuildCloudContent"/> ahead of the publication guard (order 100).</summary>
-        private sealed class CloudBuildContent : IPreprocessBuildWithReport
+        /// <summary>
+        /// Runs <see cref="BuildCloudContent"/> BEFORE the player build starts. Not an
+        /// IPreprocessBuildWithReport: inside one, Unity refuses with "Cannot build asset bundles
+        /// while a build is in progress" (cloud build 7). PrepareForBuild is where Addressables
+        /// does the same; order -100 puts this ahead of its processor (order 1), which copies the
+        /// built catalog into the player.
+        /// </summary>
+        private sealed class CloudBuildContent : BuildPlayerProcessor
         {
-            public int callbackOrder => 50;
-            public void OnPreprocessBuild(BuildReport report) => BuildCloudContent();
+            public override int callbackOrder => -100;
+            public override void PrepareForBuild(BuildPlayerContext buildPlayerContext) => BuildCloudContent();
         }
 #endif
 
