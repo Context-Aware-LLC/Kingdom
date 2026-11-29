@@ -117,8 +117,8 @@
   },
   "152": {
     "name": "Onda de escarcha",
-    "text": "Inflige {dmg:2} de daño a todos los esbirros enemigos.",
-    "src": "83a10ef83f15be04"
+    "text": "{kw:drown:imp} a todos los esbirros.",
+    "src": "081991d2b04e21f0"
   },
   "153": {
     "name": "Chamuscar",
@@ -137,8 +137,8 @@
   },
   "156": {
     "name": "Resaca",
-    "text": "Destruye un esbirro.",
-    "src": "768260aa46171aa5"
+    "text": "Transforma un esbirro en un {card:1024}.",
+    "src": "19986e6114dd80f7"
   },
   "157": {
     "name": "Trato abisal de Maren",
@@ -187,8 +187,8 @@
   },
   "166": {
     "name": "Petrificar",
-    "text": "Destruye un esbirro.",
-    "src": "b7b335bb45d85f82"
+    "text": "Transforma un esbirro en una {card:1060}.",
+    "src": "397d804ee8150a22"
   },
   "167": {
     "name": "Atizar las brasas",
@@ -202,8 +202,8 @@
   },
   "169": {
     "name": "Látigo de escarcha",
-    "text": "Inflige {dmg:2} de daño a un esbirro.",
-    "src": "1a548c2e4970b395"
+    "text": "Inflige {dmg:4} de daño a un esbirro herido.",
+    "src": "839e26039be81a20"
   },
   "170": {
     "name": "Saeta veloz",
@@ -272,8 +272,8 @@
   },
   "183": {
     "name": "Bendición terrenal",
-    "text": "Otorga +2/+0 a todos los esbirros aliados.",
-    "src": "19852052312445c3"
+    "text": "Otorga +2/+0 a todos los esbirros aliados con {kw:bulwark}.",
+    "src": "b462ed84438f6ba5"
   },
   "184": {
     "name": "Pisotón",
@@ -497,8 +497,8 @@
   },
   "228": {
     "name": "Lanzar escombros",
-    "text": "Inflige {dmg:1} de daño a todos los esbirros enemigos.",
-    "src": "1bcb03d37720fc1e"
+    "text": "Inflige {dmg:1} de daño a todos los esbirros.",
+    "src": "b51e013ae4ef9f06"
   },
   "229": {
     "name": "Voto del guardián",
@@ -555,8 +555,8 @@
   },
   "1003": {
     "name": "Draco de ceniza",
-    "text": "",
-    "src": "222d9256abea55a8"
+    "text": "{label:damaged}: Obtiene +2/+0.",
+    "src": "b0c2525a5dbf65bb"
   },
   "1004": {
     "name": "Iniciado de marea",
@@ -731,8 +731,8 @@
   },
   "1038": {
     "name": "Coloso de raíz antigua",
-    "text": "",
-    "src": "5ff0eaa0cb25db23"
+    "text": "Obtén 1 Cristal de maná vacío.",
+    "src": "eb6bd6c28f45516b"
   },
   "1039": {
     "name": "Vidente del dosel",
@@ -807,8 +807,8 @@
   },
   "1053": {
     "name": "Leviatán glacial",
-    "text": "{kw:drown:imp} a todos los esbirros enemigos.",
-    "src": "8c8610a898cce2b3"
+    "text": "Destruye todos los esbirros enemigos heridos.",
+    "src": "cc62087eac7956b8"
   },
   "1054": {
     "name": "Sierpe de ceniza",
@@ -904,8 +904,8 @@
   },
   "1072": {
     "name": "Acechador sombrío",
-    "text": "{kw:shroud}.",
-    "src": "d3c2920016856d09"
+    "text": "{kw:shroud}. Al inicio de tu turno, obtiene +1/+0.",
+    "src": "f4b1ad1f324e531d"
   },
   "1073": {
     "name": "Áspid venenoso",
@@ -929,13 +929,13 @@
   },
   "1077": {
     "name": "Pielroca",
-    "text": "{kw:bulwark}.",
-    "src": "80301289cc358145"
+    "text": "{kw:bulwark}. {label:damaged}: Obtiene +1/+0.",
+    "src": "7da0f9b565adac85"
   },
   "1078": {
     "name": "Gólem de roca",
-    "text": "{kw:bulwark}.",
-    "src": "25738e366b96cd4b"
+    "text": "{kw:bulwark}. {label:damaged}: Obtén 1 de Armadura.",
+    "src": "699abdce70fff8c5"
   },
   "1079": {
     "name": "Guardián de granito",
@@ -959,13 +959,13 @@
   },
   "1083": {
     "name": "Duras, Monte de Hierro",
-    "text": "{kw:overwhelm}, {kw:skirmish}.",
-    "src": "c480dd6e3f1990c6"
+    "text": "{kw:overwhelm}, {kw:skirmish}. {label:attack}: Obtén 3 de Armadura.",
+    "src": "155d98d74da3f2c9"
   },
   "1084": {
     "name": "Diablillo de chispas",
-    "text": "{kw:fervor}.",
-    "src": "aea8fd6bd58b7503"
+    "text": "{label:toll}: Añade {card:158} a tu mano.",
+    "src": "ac5d13f28d5e3404"
   },
   "1085": {
     "name": "Duende de ráfaga",
@@ -1055,13 +1055,13 @@
   },
   "1102": {
     "name": "Asaltante escaldado",
-    "text": "{kw:skirmish}. Inflige {dmg:1} de daño a un esbirro.",
-    "src": "4caf8584e7e09010"
+    "text": "{kw:skirmish}. Inflige {dmg:1} de daño a un esbirro, o {dmg:2} si tu héroe recibió daño este turno.",
+    "src": "d1c9203118b6cc72"
   },
   "1103": {
     "name": "Gólem placa de ceniza",
-    "text": "{kw:overwhelm}.",
-    "src": "b8b57cddea48f37c"
+    "text": "Inflige {dmg:1} de daño, o {dmg:4} si tu héroe recibió daño este turno.",
+    "src": "ec6f10018eb86b4b"
   },
   "1104": {
     "name": "Draco punta de lanza",
@@ -1140,8 +1140,8 @@
   },
   "1119": {
     "name": "Orador de la gran raíz",
-    "text": "{kw:arcane_surge}.",
-    "src": "97b611a3e905f641"
+    "text": "Al inicio de tu turno, otorga +1/+1 a todas las {tribe:fey:plural} aliadas.",
+    "src": "c0599531722c664b"
   },
   "1120": {
     "name": "Titán del mundo",
@@ -1175,8 +1175,8 @@
   },
   "1126": {
     "name": "Guardián del puente",
-    "text": "{kw:bulwark}, {kw:lifedrain}.",
-    "src": "d97a357829e0798e"
+    "text": "{kw:bulwark}. {label:aura}: Otorga -1/+0 a todos los esbirros enemigos.",
+    "src": "a7c5fbb5121508a6"
   },
   "1127": {
     "name": "Aric, Uno de Tantos",
@@ -1303,8 +1303,8 @@
   },
   "1151": {
     "name": "Cachorro brotespina",
-    "text": "",
-    "src": "c84af599772e3b30"
+    "text": "Al inicio de tu turno, se transforma en una {card:1045}.",
+    "src": "ed8d5525d9cdb668"
   },
   "1152": {
     "name": "Dríade frondosa",
@@ -1398,8 +1398,8 @@
   },
   "1170": {
     "name": "Muro irrompible",
-    "text": "{kw:bulwark}.",
-    "src": "c0716715cbcaaa6c"
+    "text": "{kw:bulwark}. {label:damaged}: Inflige {dmg:1} de daño al héroe enemigo.",
+    "src": "cb94761893c0e1c5"
   },
   "1171": {
     "name": "Aldric el Fortificador",
@@ -1418,8 +1418,8 @@
   },
   "1174": {
     "name": "Canalizatormentas",
-    "text": "{kw:arcane_surge}.",
-    "src": "7426d91a5eebdb1e"
+    "text": "{label:spell_cast}: Inflige {dmg:1} de daño a un enemigo al azar.",
+    "src": "3d8816e34cdce656"
   },
   "1175": {
     "name": "Centinela voltaico",
@@ -1428,8 +1428,8 @@
   },
   "1176": {
     "name": "Vael, Heraldo Tormenta",
-    "text": "{kw:doublestrike}. Inflige {dmg:1} de daño a todos los enemigos.",
-    "src": "8395a42f9d214268"
+    "text": "{kw:doublestrike}. {label:spell_cast}: Obtiene +1/+1.",
+    "src": "9a50a24fdbd9bb0e"
   },
   "1177": {
     "name": "Duende chispeante",
