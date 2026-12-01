@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace Kingdom.Net.Client.Tests.Shop
 {
-    /// <summary>The outcome decides whether the client consumes the purchase with Play. Consuming one
+    /// <summary>The outcome decides whether the client confirms the purchase with the store. Consuming one
     /// the server did not grant loses the player's money; so only a 200 may read as Granted.</summary>
     [TestFixture]
     public sealed class HttpGemRedeemTests
@@ -27,7 +27,7 @@ namespace Kingdom.Net.Client.Tests.Shop
         {
             var http = new FakeAuthHttp().Reply(status, Wallet);
 
-            GemRedeemResult result = await Gateway(http).RedeemGemsAsync("gems.tier.1200", "tok-1");
+            GemRedeemResult result = await Gateway(http).RedeemGemsAsync(GemStoreProvider.Play, "gems.tier.1200", "tok-1");
 
             Assert.That(result.Outcome, Is.EqualTo(expected));
         }
@@ -37,7 +37,7 @@ namespace Kingdom.Net.Client.Tests.Shop
         {
             var http = new FakeAuthHttp().ReplyTransportFailure();
 
-            GemRedeemResult result = await Gateway(http).RedeemGemsAsync("gems.tier.1200", "tok-1");
+            GemRedeemResult result = await Gateway(http).RedeemGemsAsync(GemStoreProvider.Play, "gems.tier.1200", "tok-1");
 
             Assert.That(result.Outcome, Is.EqualTo(GemRedeemOutcome.Retry));
         }
@@ -47,12 +47,23 @@ namespace Kingdom.Net.Client.Tests.Shop
         {
             var http = new FakeAuthHttp().Reply(200, Wallet);
 
-            GemRedeemResult result = await Gateway(http).RedeemGemsAsync("gems.tier.1200", "tok-1");
+            GemRedeemResult result = await Gateway(http).RedeemGemsAsync(GemStoreProvider.Play, "gems.tier.1200", "tok-1");
 
             Assert.That(http.Requests[0].Url, Is.EqualTo("https://api.example/shop/gems"));
             Assert.That(http.Requests[0].Body,
                 Is.EqualTo("{\"provider\":\"play\",\"productId\":\"gems.tier.1200\",\"purchaseToken\":\"tok-1\"}"));
             Assert.That(result.Wallet!.Value.Gems, Is.EqualTo(1200));
+        }
+
+        [Test]
+        public async Task An_App_Store_Purchase_Names_Its_Store_And_Its_Transaction_Id()
+        {
+            var http = new FakeAuthHttp().Reply(200, Wallet);
+
+            await Gateway(http).RedeemGemsAsync(GemStoreProvider.AppStore, "gems.tier.1200", "2000000123456789");
+
+            Assert.That(http.Requests[0].Body, Is.EqualTo(
+                "{\"provider\":\"appstore\",\"productId\":\"gems.tier.1200\",\"purchaseToken\":\"2000000123456789\"}"));
         }
     }
 }

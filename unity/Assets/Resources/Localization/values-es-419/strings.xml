@@ -134,13 +134,13 @@
     <string name="shop_shop_tab_packs">Sobres</string>
     <string name="shop_shop_tab_gems">Paquetes de gemas</string>
     <string name="shop_shop_card_vault">Bóveda de cartas</string>
-    <string name="shop_gem_status_unsupported">Los paquetes de gemas se compran en la app de Android.</string>
-    <string name="shop_gem_status_connecting">Conectando con Google Play…</string>
-    <string name="shop_gem_status_store_down">Google Play no está disponible en este momento.</string>
+    <string name="shop_gem_status_unsupported">Los paquetes de gemas se compran en la app para celular.</string>
+    <string name="shop_gem_status_connecting">Conectando con la tienda…</string>
+    <string name="shop_gem_status_store_down">La tienda no está disponible en este momento.</string>
     <string name="shop_gem_status_pending">Pago pendiente. Tus gemas llegarán en cuanto se acredite.</string>
     <string name="shop_gem_status_granted">El tesoro real te lo agradece. Ahora tienes %1$s gemas.</string>
     <string name="shop_gem_status_retry">Compra recibida. Tus gemas llegarán en breve.</string>
-    <string name="shop_gem_status_rejected">Google Play no pudo confirmar esa compra.</string>
+    <string name="shop_gem_status_rejected">La tienda no pudo confirmar esa compra.</string>
     <string name="shop_gem_status_failed">La compra no se completó.</string>
     <string name="deck_create_error_collection_unavailable">Colección no disponible — revisa la consola.</string>
     <string name="deck_create_class_tooltip">Ver %1$s</string>

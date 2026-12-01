@@ -10,7 +10,7 @@ namespace Kingdom.Presentation
     /// <summary>What the gem section should say, and whether its buttons work.</summary>
     public enum GemStoreState
     {
-        /// <summary>Not an Android build: there is no store to buy from.</summary>
+        /// <summary>Not an Android or iPhone build: there is no store to buy from.</summary>
         Unsupported,
         Connecting,
         Ready,
@@ -23,16 +23,24 @@ namespace Kingdom.Presentation
     }
 
     /// <summary>
-    /// Google Play billing for gem bundles, through Unity IAP 5. Static because the store connection
-    /// outlives the Shop scene: a purchase interrupted by leaving it still completes and is redeemed
-    /// the next time the shop opens, or at the next launch, when Play redelivers it.
+    /// Store billing for gem bundles, through Unity IAP 5: Google Play on Android, the App Store on
+    /// iPhone. Static because the store connection outlives the Shop scene: a purchase interrupted by
+    /// leaving it still completes and is redeemed the next time the shop opens, or at the next launch,
+    /// when the store redelivers it.
     ///
-    /// <para><b>The order of a purchase is the whole design.</b> Play hands over a token; the server
-    /// checks it with Google and grants the Gems (<see cref="IGemRedeemGateway"/>); only then is the
-    /// purchase confirmed (consumed) with Play. Confirming first would let a purchase the server never
-    /// granted disappear from the store, and the player would have paid for nothing. So every outcome
-    /// other than <see cref="GemRedeemOutcome.Granted"/> leaves the purchase unconfirmed, and Play
-    /// keeps redelivering it.</para>
+    /// <para><b>The order of a purchase is the whole design.</b> The store hands over a token (Play's
+    /// purchase token, or the App Store's transaction id); the server checks it with the store and
+    /// grants the Gems (<see cref="IGemRedeemGateway"/>); only then is the purchase confirmed with the
+    /// store (consumed on Play, finished on the App Store). Confirming first would let a purchase the
+    /// server never granted disappear from the store, and the player would have paid for nothing. So
+    /// every outcome other than <see cref="GemRedeemOutcome.Granted"/> leaves the purchase unconfirmed,
+    /// and the store keeps redelivering it.</para>
+    ///
+    /// <para><b>Both stores carry the player.</b> Before the sheet opens, the server's account id
+    /// (<c>storeAccountId</c> from <c>GET /shop</c>) is stamped into the purchase: Play's obfuscated
+    /// account id, or Apple's <c>appAccountToken</c>, which must be a UUID. The id is 32 hex digits,
+    /// exactly a UUID, so it is sent as one, and the server refuses a purchase stamped for someone
+    /// else.</para>
     ///
     /// <para><b>The wallet never comes from the store.</b> The balance shown is the one the server
     /// returns with the grant.</para>
@@ -50,7 +58,14 @@ namespace Kingdom.Presentation
 
         public static GemStoreState State { get; private set; } = GemStoreState.Unsupported;
 
-        public static bool IsSupported => Application.platform == RuntimePlatform.Android;
+        public static bool IsSupported => IsAndroid || IsIPhone;
+
+        private static bool IsAndroid => Application.platform == RuntimePlatform.Android;
+
+        private static bool IsIPhone => Application.platform == RuntimePlatform.IPhonePlayer;
+
+        /// <summary>The store this build buys from, by the name <c>/shop/gems</c> routes on.</summary>
+        private static string Provider => IsIPhone ? GemStoreProvider.AppStore : GemStoreProvider.Play;
 
         public static bool CanBuy => _connected && _productsFetched && _gateway != null;
 
@@ -97,12 +112,23 @@ namespace Kingdom.Presentation
             return string.IsNullOrEmpty(price) ? null : price;
         }
 
-        /// <summary>Starts Play's purchase sheet. <paramref name="storeAccountId"/> is stamped into the
-        /// purchase so the server can tell whose it is; without it there is nothing to buy with.</summary>
+        /// <summary>Starts the store's purchase sheet. <paramref name="storeAccountId"/> is stamped
+        /// into the purchase so the server can tell whose it is; without it there is nothing to buy
+        /// with.</summary>
         public static bool Buy(string productKey, string storeAccountId)
         {
             if (!CanBuy || string.IsNullOrEmpty(storeAccountId)) return false;
-            _store.GooglePlayStoreExtendedService?.SetObfuscatedAccountId(storeAccountId);
+            if (IsIPhone)
+            {
+                // Apple takes only a UUID. An id that is not one cannot be bound, and an unbound
+                // purchase is one the server refuses, so do not sell it.
+                if (!Guid.TryParseExact(storeAccountId, "N", out Guid accountToken)) return false;
+                _store.AppleStoreExtendedService?.SetAppAccountToken(accountToken);
+            }
+            else
+            {
+                _store.GooglePlayStoreExtendedService?.SetObfuscatedAccountId(storeAccountId);
+            }
             _store.PurchaseProduct(productKey);
             return true;
         }
@@ -157,7 +183,7 @@ namespace Kingdom.Presentation
             GemRedeemResult result;
             try
             {
-                result = await _gateway.RedeemGemsAsync(productKey, token);
+                result = await _gateway.RedeemGemsAsync(Provider, productKey, token);
             }
             catch (Exception ex)
             {
@@ -176,8 +202,8 @@ namespace Kingdom.Presentation
                     Set(GemStoreState.Pending);
                     break;
                 case GemRedeemOutcome.Rejected:
-                    // Not confirmed, so not consumed: if the server is wrong, Play still holds the
-                    // purchase and it can be redeemed once that is fixed.
+                    // Not confirmed, so not consumed: if the server is wrong, the store still holds
+                    // the purchase and it can be redeemed once that is fixed.
                     Unredeemed.Remove(order);
                     Debug.LogWarning($"[GemStore] server rejected purchase of {productKey}");
                     Set(GemStoreState.Rejected);

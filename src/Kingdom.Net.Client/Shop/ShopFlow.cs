@@ -258,11 +258,23 @@ namespace Kingdom.Net.Client.Shop
         }
     }
 
+    /// <summary>The stores <c>POST /shop/gems</c> takes a purchase from, by the name the server
+    /// routes on.</summary>
+    public static class GemStoreProvider
+    {
+        /// <summary>Google Play: the token is Play's purchase token.</summary>
+        public const string Play = "play";
+
+        /// <summary>The App Store: the token is the StoreKit transaction id.</summary>
+        public const string AppStore = "appstore";
+    }
+
     /// <summary>Hands a store purchase to the account server, which checks it with the store and
-    /// grants the Gems. Safe to repeat for one purchase: the server grants it once.</summary>
+    /// grants the Gems. Safe to repeat for one purchase: the server grants it once.
+    /// <paramref name="provider"/> is one of <see cref="GemStoreProvider"/>.</summary>
     public interface IGemRedeemGateway
     {
-        Task<GemRedeemResult> RedeemGemsAsync(string productKey, string purchaseToken,
+        Task<GemRedeemResult> RedeemGemsAsync(string provider, string productKey, string purchaseToken,
                                               CancellationToken cancellationToken = default);
     }
 
