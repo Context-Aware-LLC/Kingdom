@@ -18,7 +18,7 @@ namespace Kingdom.Tools.StoreReconcile
     /// </code>
     ///
     /// Reads <c>entitlement_grant</c> rows whose <c>external_txn_id</c> starts with <c>store:</c>
-    /// or <c>refund:</c>, asks Play about each granted order and for its 30-day voided list
+    /// or <c>refund:</c> (App Store purchases excepted: this report is Play's), asks Play about each granted order and for its 30-day voided list
     /// (<see cref="PlayStoreFeed"/>), and answers:
     /// <list type="number">
     /// <item>Granted by us, an order Play does not know → <b>INVESTIGATE</b></item>
@@ -151,12 +151,15 @@ namespace Kingdom.Tools.StoreReconcile
             await using var conn = new NpgsqlConnection(connString);
             await conn.OpenAsync();
 
-            // Pull every row whose external_txn_id was written by a store purchase or clawback.
+            // Pull every row whose external_txn_id was written by a store purchase or clawback. App
+            // Store purchases share the store: prefix but Play has never heard of them, so they stay
+            // out: every one would otherwise read as INVESTIGATE.
             // Both prefixes are indexed via the primary key so this is a fast PK-range scan.
             const string Sql =
                 "select external_txn_id, player_id, item, qty, source " +
                 "from entitlement_grant " +
-                "where external_txn_id like 'store:%' or external_txn_id like 'refund:%' " +
+                "where (external_txn_id like 'store:%' and source <> 'store_receipt:" + AppStoreReceiptValidator.Provider + "') " +
+                "or external_txn_id like 'refund:%' " +
                 "order by external_txn_id";
 
             await using var cmd = new NpgsqlCommand(Sql, conn);
