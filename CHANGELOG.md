@@ -3,6 +3,17 @@
 All notable changes to Kingdom of Bad Ideas are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.26] - 2026-11-30
+
+### Changed
+- 23 cards across Emberward, Tidecaller, Verdant, Stonewarden, Tempest, Nightveil and the
+  neutrals are reworked so each class plays more like itself.
+- The crown on the Android app icon is a little larger.
+
+### Fixed
+- Card text reads correctly where it named a transformed minion, a card whose name starts
+  with "The", or Fey minions. German and Spanish card text match the new cards.
+
 ## [0.0.25] - 2026-11-28
 
 ### Added
