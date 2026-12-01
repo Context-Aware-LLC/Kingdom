@@ -145,6 +145,13 @@ namespace Kingdom.Net.Server
         /// account the Play Console has granted access to orders.</summary>
         public PlayStoreReceiptValidator? PlayStore { get; init; }
 
+        /// <summary>The App Store's receipt check. Null (default) leaves App Store purchases
+        /// unavailable on <c>/shop/gems</c> (503, so the client keeps them). Built from
+        /// <see cref="AppStoreReceiptValidator.IssuerIdEnvVar"/>, <see cref="AppStoreReceiptValidator.KeyIdEnvVar"/>
+        /// and <see cref="AppStoreReceiptValidator.PrivateKeyEnvVar"/>: an App Store Connect In-App
+        /// Purchase key.</summary>
+        public AppStoreReceiptValidator? AppStore { get; init; }
+
         /// <summary>Checks the bearer on <c>/store/play/notifications</c>, Play's refund and purchase
         /// feed over Pub/Sub. Null (default) turns that route off; it also needs <see cref="PlayStore"/>,
         /// a ledger and an account store. Built from <see cref="GooglePushTokenVerifier.AudienceEnvVar"/>
@@ -372,6 +379,7 @@ namespace Kingdom.Net.Server
                 PlayGames = GooglePlayGamesApi.FromEnvironment(),
                 PlayGamesLinks = playGamesLinks,
                 PlayStore = PlayStoreReceiptValidator.FromEnvironment(),
+                AppStore = AppStoreReceiptValidator.FromEnvironment(),
                 PlayPushVerifier = GooglePushTokenVerifier.FromEnvironment(),
                 SupabaseAdmin = Identity.SupabaseAdmin.FromEnvironment(supabaseUrl),
                 EntitlementLedger = entitlementLedger,
@@ -629,9 +637,11 @@ namespace Kingdom.Net.Server
             EconomyService? economy = cfg.EntitlementLedger is null
                 ? null
                 : new EconomyService(cfg.EntitlementLedger, time);
-            GemGrantService? gemGrants = cfg.EntitlementLedger is null || cfg.PlayStore is null
+            // One grant path for both stores; the router picks the adapter by the receipt's provider.
+            StoreReceiptRouter? storeReceipts = StoreReceiptRouter.Create(cfg.PlayStore, cfg.AppStore);
+            GemGrantService? gemGrants = cfg.EntitlementLedger is null || storeReceipts is null
                 ? null
-                : new GemGrantService(cfg.EntitlementLedger, cfg.PlayStore, time);
+                : new GemGrantService(cfg.EntitlementLedger, storeReceipts, time);
             PlayNotificationEndpoint? playNotifications =
                 cfg.PlayPushVerifier is null || cfg.PlayStore is null || cfg.EntitlementLedger is null || cfg.AccountStore is null
                     ? null
@@ -1516,7 +1526,7 @@ namespace Kingdom.Net.Server
                 }, statusCode: result.HttpStatus);
             });
 
-            // POST /shop/gems — a Play purchase in, Gems out. See GemRedeemEndpoint: the body names
+            // POST /shop/gems — a Play or App Store purchase in, Gems out. See GemRedeemEndpoint: the body names
             // the store's handles for the purchase and nothing the store does not re-read itself.
             app.MapPost("/shop/gems", async (HttpContext context) =>
             {
@@ -1539,7 +1549,7 @@ namespace Kingdom.Net.Server
 
                 GemRedeemResult result = await GemRedeemEndpoint.RedeemAsync(
                     BearerFrom(context), provider, productId, purchaseToken, cfg.TokenVerifier,
-                    cfg.AccountStore, gemGrants, cfg.PlayStore, onboarding, context.RequestAborted);
+                    cfg.AccountStore, gemGrants, storeReceipts, onboarding, context.RequestAborted);
                 context.Response.Headers["Cache-Control"] = "no-store";
                 return Results.Json(new
                 {

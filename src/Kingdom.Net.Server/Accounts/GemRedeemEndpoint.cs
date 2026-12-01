@@ -45,9 +45,11 @@ namespace Kingdom.Net.Server.Accounts
     }
 
     /// <summary>
-    /// <c>POST /shop/gems</c>: a store purchase in, Gems out. The body names the store's own handles
-    /// for the purchase (<c>productId</c>, <c>purchaseToken</c>) and nothing else — no amount, no
-    /// price, no player — and the store adapter re-reads all three from the store itself.
+    /// <c>POST /shop/gems</c>: a store purchase in, Gems out. The body names the store
+    /// (<c>provider</c>: <c>play</c> or <c>appstore</c>) and its own handles for the purchase
+    /// (<c>productId</c>, <c>purchaseToken</c>; on the App Store the token is the transaction id) and
+    /// nothing else — no amount, no price, no player — and the store adapter re-reads all three from
+    /// the store itself.
     ///
     /// <para>Safe to repeat: <see cref="GemGrantService"/> keys the grant on the store's order id, so
     /// a retried or replayed token answers <see cref="GemRedeemStatus.Replayed"/> and writes
@@ -55,7 +57,8 @@ namespace Kingdom.Net.Server.Accounts
     /// </summary>
     public static class GemRedeemEndpoint
     {
-        /// <summary>Generous bounds on client-authored strings; a Play token is about 150 chars.</summary>
+        /// <summary>Generous bounds on client-authored strings; a Play token is about 150 chars, an
+        /// App Store transaction id about 16 digits.</summary>
         private const int MaxProductIdLength = 64;
         private const int MaxTokenLength = 2048;
 
@@ -69,7 +72,7 @@ namespace Kingdom.Net.Server.Accounts
                 return new GemRedeemResult(GemRedeemStatus.Unauthenticated);
             if (verifier == null || accounts == null || grants == null)
                 return new GemRedeemResult(GemRedeemStatus.Unavailable);
-            if (!string.Equals(provider, PlayStoreReceiptValidator.Provider, StringComparison.Ordinal) ||
+            if (!StoreReceiptRouter.IsKnown(provider) ||
                 string.IsNullOrWhiteSpace(productId) || productId!.Length > MaxProductIdLength ||
                 string.IsNullOrWhiteSpace(purchaseToken) || purchaseToken!.Length > MaxTokenLength)
                 return new GemRedeemResult(GemRedeemStatus.InvalidRequest);
