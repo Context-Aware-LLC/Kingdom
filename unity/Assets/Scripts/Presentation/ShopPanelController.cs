@@ -834,7 +834,7 @@ namespace Kingdom.Presentation
             if (_gemList == null) return;
             _gemBundles = bundles;
             _gemList.Clear();
-            // Sellable only once Play has listed the products and the server has named the account
+            // Sellable only once the store has listed the products and the server has named the account
             // to stamp on the purchase.
             bool sellable = GemStore.CanBuy && !string.IsNullOrEmpty(_flow?.Snapshot?.StoreAccountId);
 
@@ -857,7 +857,7 @@ namespace Kingdom.Presentation
                 }
                 row.Add(pile);
 
-                // A standard button: chrome comes from theme.uss. Tapping it opens Play's sheet.
+                // A standard button: chrome comes from theme.uss. Tapping it opens the store's sheet.
                 string productKey = bundle.ProductKey;
                 var amount = new Button(() => BuyGems(productKey))
                 {
@@ -867,7 +867,7 @@ namespace Kingdom.Presentation
                 amount.SetEnabled(sellable);
                 row.Add(amount);
 
-                // Play's own price string once fetched: it is in the player's currency and is
+                // The store's own price string once fetched: it is in the player's currency and is
                 // what the purchase sheet will charge. The catalog's USD is the fallback.
                 var price = new Label(GemStore.LocalizedPrice(productKey) ?? FormatUsd(bundle.PriceCents));
                 price.AddToClassList("shop-gem__price");

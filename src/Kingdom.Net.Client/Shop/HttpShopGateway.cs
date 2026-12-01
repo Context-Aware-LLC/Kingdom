@@ -116,7 +116,7 @@ namespace Kingdom.Net.Client.Shop
             return new PackPurchaseResult(snapshot!, packId, unopened);
         }
 
-        public async Task<GemRedeemResult> RedeemGemsAsync(string productKey, string purchaseToken,
+        public async Task<GemRedeemResult> RedeemGemsAsync(string provider, string productKey, string purchaseToken,
                                                            CancellationToken cancellationToken = default)
         {
             string token = await _token().ConfigureAwait(false);
@@ -124,7 +124,7 @@ namespace Kingdom.Net.Client.Shop
                 return new GemRedeemResult(GemRedeemOutcome.Retry);
 
             string body = AuthJson.Object(
-                AuthJson.Field("provider", "play"),
+                AuthJson.Field("provider", provider ?? ""),
                 AuthJson.Field("productId", productKey ?? ""),
                 AuthJson.Field("purchaseToken", purchaseToken ?? ""));
             AuthHttpResponse response = await _http.PostJsonAsync(_baseUrl + "/shop/gems", body,
