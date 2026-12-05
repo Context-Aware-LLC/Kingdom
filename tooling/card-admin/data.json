@@ -5,7 +5,7 @@
     "unity/Assets/CardData/Rekindling.cards.json"
   ],
   "totalCards": 306,
-  "corpusDigest": "3ed5db2b261edd01",
+  "corpusDigest": "166f553c0092e73e",
   "classes": [
     "CLOCKWRIGHT",
     "EMBERWARD",
@@ -35,48 +35,48 @@
       "BULWARK": 38,
       "SKIRMISH": 17,
       "SHROUD": 15,
-      "OVERWHELM": 14,
+      "OVERWHELM": 13,
       "VANGUARD": 11,
       "VENOM": 10,
       "AEGIS": 9,
-      "ARCANE_SURGE": 9,
       "REKINDLE": 8,
+      "ARCANE_SURGE": 7,
       "DOUBLESTRIKE": 7,
-      "FERVOR": 7,
-      "LIFEDRAIN": 7,
+      "FERVOR": 6,
+      "LIFEDRAIN": 6,
       "FROST": 5
     },
     "selectorFrequency": {
-      "ANY_FRIENDLY_MINION": 71,
+      "ANY_FRIENDLY_MINION": 72,
       "ANY_ENEMY": 29,
-      "ANY_MINION": 26,
-      "ANY_ENEMY_MINION": 24,
+      "ANY_MINION": 28,
+      "ANY_ENEMY_MINION": 23,
       "FRIENDLY_HERO": 18,
-      "ENEMY_HERO": 11,
-      "ANY_CHARACTER": 9,
+      "ENEMY_HERO": 12,
+      "ANY_CHARACTER": 10,
+      "SELF": 6,
       "ANY_FRIENDLY": 4,
       "OTHER_FRIENDLY_MINIONS": 3,
       "ANY_GRAVEYARD_MINION": 1,
-      "FRIENDLY_GRAVEYARD_MINION": 1,
-      "SELF": 1
+      "FRIENDLY_GRAVEYARD_MINION": 1
     },
     "actionFrequency": {
-      "DAMAGE_SINGLE": 36,
-      "DAMAGE_AOE": 21,
-      "REMOVAL": 13,
+      "DAMAGE_SINGLE": 38,
+      "DAMAGE_AOE": 19,
+      "REMOVAL": 12,
       "BOUNCE": 10,
-      "DAMAGE_RANDOM": 9,
+      "DAMAGE_RANDOM": 10,
       "SILENCE": 2
     },
     "costDistribution": {
       "0": 5,
       "1": 33,
       "2": 78,
-      "3": 73,
-      "4": 51,
-      "5": 23,
+      "3": 74,
+      "4": 50,
+      "5": 24,
       "6": 23,
-      "7": 14,
+      "7": 13,
       "8": 4,
       "9": 2
     },
@@ -101,23 +101,23 @@
     "minionCount": 198,
     "attackDistribution": {
       "0": 3,
-      "1": 32,
-      "2": 54,
-      "3": 42,
-      "4": 22,
-      "5": 28,
-      "6": 9,
+      "1": 33,
+      "2": 53,
+      "3": 44,
+      "4": 24,
+      "5": 25,
+      "6": 8,
       "7": 5,
       "8": 2,
       "10": 1
     },
     "healthDistribution": {
       "1": 18,
-      "2": 45,
-      "3": 36,
-      "4": 41,
-      "5": 27,
-      "6": 20,
+      "2": 46,
+      "3": 35,
+      "4": 42,
+      "5": 25,
+      "6": 21,
       "7": 5,
       "8": 4,
       "10": 1,
@@ -203,21 +203,22 @@
         "BULWARK": 3,
         "VANGUARD": 3,
         "ARCANE_SURGE": 2,
-        "OVERWHELM": 2,
         "AEGIS": 1,
-        "LIFEDRAIN": 1
+        "LIFEDRAIN": 1,
+        "OVERWHELM": 1
       },
       "selectorFrequency": {
-        "ANY_CHARACTER": 7,
+        "ANY_CHARACTER": 8,
         "ANY_FRIENDLY_MINION": 6,
         "ANY_ENEMY": 3,
         "ANY_MINION": 3,
         "ENEMY_HERO": 3,
         "FRIENDLY_HERO": 3,
-        "ANY_ENEMY_MINION": 2
+        "ANY_ENEMY_MINION": 2,
+        "SELF": 1
       },
       "actionFrequency": {
-        "DAMAGE_SINGLE": 16,
+        "DAMAGE_SINGLE": 17,
         "DAMAGE_AOE": 5
       },
       "costDistribution": {
@@ -244,9 +245,9 @@
       "minionCount": 21,
       "attackDistribution": {
         "2": 6,
-        "3": 3,
+        "3": 4,
         "4": 5,
-        "5": 4,
+        "5": 3,
         "6": 1,
         "7": 2
       },
@@ -255,8 +256,8 @@
         "2": 5,
         "3": 3,
         "4": 4,
-        "5": 2,
-        "6": 3,
+        "5": 1,
+        "6": 4,
         "7": 3
       }
     },
@@ -415,16 +416,16 @@
         "BULWARK": 2,
         "SKIRMISH": 2,
         "VANGUARD": 2,
-        "ARCANE_SURGE": 1,
-        "LIFEDRAIN": 1
+        "ARCANE_SURGE": 1
       },
       "selectorFrequency": {
+        "ANY_ENEMY_MINION": 8,
         "ANY_FRIENDLY_MINION": 8,
-        "ANY_ENEMY_MINION": 7,
         "ANY_MINION": 5,
         "ENEMY_HERO": 3,
         "ANY_ENEMY": 1,
-        "OTHER_FRIENDLY_MINIONS": 1
+        "OTHER_FRIENDLY_MINIONS": 1,
+        "SELF": 1
       },
       "actionFrequency": {
         "DAMAGE_SINGLE": 6,
@@ -457,15 +458,16 @@
         "1": 3,
         "2": 5,
         "3": 5,
-        "4": 3,
-        "5": 4
+        "4": 4,
+        "5": 3
       },
       "healthDistribution": {
         "1": 1,
         "2": 6,
         "3": 5,
         "4": 3,
-        "5": 5
+        "5": 4,
+        "6": 1
       }
     },
     "STONEWARDEN": {
@@ -488,22 +490,22 @@
         "ANY_FRIENDLY_MINION": 12,
         "FRIENDLY_HERO": 3,
         "ANY_ENEMY": 2,
-        "ANY_ENEMY_MINION": 2,
+        "ANY_MINION": 2,
+        "ENEMY_HERO": 2,
+        "ANY_ENEMY_MINION": 1,
         "ANY_FRIENDLY": 1,
-        "ANY_MINION": 1,
-        "ENEMY_HERO": 1
+        "SELF": 1
       },
       "actionFrequency": {
         "DAMAGE_AOE": 3,
-        "DAMAGE_SINGLE": 2,
-        "REMOVAL": 1
+        "DAMAGE_SINGLE": 3
       },
       "costDistribution": {
         "0": 1,
         "1": 3,
         "2": 8,
-        "3": 5,
-        "4": 6,
+        "3": 6,
+        "4": 5,
         "5": 2,
         "6": 4,
         "7": 1,
@@ -550,10 +552,10 @@
       },
       "keywordFrequency": {
         "DOUBLESTRIKE": 5,
-        "ARCANE_SURGE": 2,
-        "FERVOR": 2,
         "SKIRMISH": 2,
+        "ARCANE_SURGE": 1,
         "BULWARK": 1,
+        "FERVOR": 1,
         "OVERWHELM": 1,
         "VANGUARD": 1
       },
@@ -562,11 +564,12 @@
         "ANY_ENEMY_MINION": 4,
         "ANY_FRIENDLY_MINION": 2,
         "ENEMY_HERO": 2,
-        "ANY_MINION": 1
+        "ANY_MINION": 1,
+        "SELF": 1
       },
       "actionFrequency": {
-        "DAMAGE_AOE": 9,
-        "DAMAGE_RANDOM": 9,
+        "DAMAGE_RANDOM": 10,
+        "DAMAGE_AOE": 8,
         "DAMAGE_SINGLE": 5
       },
       "costDistribution": {
@@ -575,9 +578,9 @@
         "2": 11,
         "3": 7,
         "4": 2,
-        "5": 2,
+        "5": 3,
         "6": 1,
-        "7": 2
+        "7": 1
       },
       "rarityBreakdown": {
         "COMMON": 12,
@@ -596,17 +599,18 @@
       "attackDistribution": {
         "1": 1,
         "2": 6,
-        "3": 3,
+        "3": 4,
         "4": 1,
         "5": 3,
-        "6": 2
+        "6": 1
       },
       "healthDistribution": {
         "1": 4,
         "2": 4,
         "3": 3,
         "4": 2,
-        "6": 3
+        "5": 1,
+        "6": 2
       }
     },
     "TIDECALLER": {
@@ -628,8 +632,8 @@
         "VENOM": 1
       },
       "selectorFrequency": {
-        "ANY_ENEMY_MINION": 8,
-        "ANY_MINION": 7,
+        "ANY_MINION": 8,
+        "ANY_ENEMY_MINION": 7,
         "ANY_ENEMY": 6,
         "ANY_FRIENDLY_MINION": 4,
         "ANY_FRIENDLY": 2,
@@ -638,7 +642,6 @@
       "actionFrequency": {
         "BOUNCE": 3,
         "DAMAGE_SINGLE": 2,
-        "DAMAGE_AOE": 1,
         "REMOVAL": 1,
         "SILENCE": 1
       },
@@ -698,7 +701,6 @@
       "keywordFrequency": {
         "BULWARK": 5,
         "OVERWHELM": 4,
-        "ARCANE_SURGE": 1,
         "LIFEDRAIN": 1,
         "REKINDLE": 1,
         "SKIRMISH": 1,
@@ -706,12 +708,13 @@
         "VENOM": 1
       },
       "selectorFrequency": {
-        "ANY_FRIENDLY_MINION": 14,
+        "ANY_FRIENDLY_MINION": 15,
         "FRIENDLY_HERO": 4,
         "ANY_CHARACTER": 1,
         "ANY_ENEMY": 1,
         "ANY_FRIENDLY": 1,
-        "ANY_MINION": 1
+        "ANY_MINION": 1,
+        "SELF": 1
       },
       "actionFrequency": {
         "DAMAGE_AOE": 1,
@@ -740,20 +743,21 @@
       },
       "minionCount": 21,
       "attackDistribution": {
-        "1": 3,
-        "2": 4,
+        "1": 4,
+        "2": 3,
         "3": 7,
-        "5": 2,
+        "4": 1,
+        "5": 1,
         "6": 1,
         "7": 3,
         "10": 1
       },
       "healthDistribution": {
         "1": 1,
-        "2": 3,
-        "3": 3,
-        "4": 5,
-        "5": 5,
+        "2": 4,
+        "3": 2,
+        "4": 6,
+        "5": 4,
         "6": 3,
         "10": 1
       }
@@ -1025,13 +1029,15 @@
       "name": "Cinder Drake",
       "type": "MINION",
       "cost": 4,
-      "attack": 4,
-      "health": 5,
+      "attack": 3,
+      "health": 6,
       "durability": null,
       "class": "EMBERWARD",
       "rarity": "COMMON",
       "keywords": [],
-      "selectors": [],
+      "selectors": [
+        "SELF"
+      ],
       "actionTags": [],
       "tribe": "DRAGON",
       "setId": "PENDINGHAM",
@@ -1093,11 +1099,9 @@
       "rarity": "COMMON",
       "keywords": [],
       "selectors": [
-        "ANY_ENEMY_MINION"
+        "ANY_MINION"
       ],
-      "actionTags": [
-        "DAMAGE_AOE"
-      ],
+      "actionTags": [],
       "tribe": null,
       "setId": "PENDINGHAM",
       "collectible": true,
@@ -1333,7 +1337,7 @@
     },
     {
       "id": 1017,
-      "name": "Ravenous Bonehound",
+      "name": "Old Watch Hound",
       "type": "MINION",
       "cost": 3,
       "attack": 3,
@@ -1463,7 +1467,7 @@
     },
     {
       "id": 1020,
-      "name": "Pyra's Wrath",
+      "name": "Pyra, Fire Marshal",
       "type": "MINION",
       "cost": 9,
       "attack": 7,
@@ -1521,9 +1525,7 @@
       "selectors": [
         "ANY_MINION"
       ],
-      "actionTags": [
-        "REMOVAL"
-      ],
+      "actionTags": [],
       "tribe": null,
       "setId": "PENDINGHAM",
       "collectible": true,
@@ -1736,7 +1738,7 @@
     },
     {
       "id": 1027,
-      "name": "Charnel Priest",
+      "name": "Plot Reassignment Clerk",
       "type": "MINION",
       "cost": 3,
       "attack": 3,
@@ -2061,8 +2063,8 @@
       "name": "Elderroot Colossus",
       "type": "MINION",
       "cost": 4,
-      "attack": 5,
-      "health": 5,
+      "attack": 4,
+      "health": 4,
       "durability": null,
       "class": "VERDANT",
       "rarity": "RARE",
@@ -2117,7 +2119,7 @@
     },
     {
       "id": 1041,
-      "name": "World-Root Behemoth",
+      "name": "Unpermitted Hedge",
       "type": "MINION",
       "cost": 6,
       "attack": 7,
@@ -2510,7 +2512,9 @@
       "selectors": [
         "ANY_ENEMY_MINION"
       ],
-      "actionTags": [],
+      "actionTags": [
+        "REMOVAL"
+      ],
       "tribe": "BEAST",
       "setId": "PENDINGHAM",
       "collectible": true,
@@ -2584,7 +2588,7 @@
     },
     {
       "id": 1057,
-      "name": "Drowned Titan",
+      "name": "Flood Assessor",
       "type": "MINION",
       "cost": 6,
       "attack": 5,
@@ -2883,7 +2887,7 @@
     },
     {
       "id": 1067,
-      "name": "Modular Stalker",
+      "name": "Flat-Pack Automaton",
       "type": "MINION",
       "cost": 4,
       "attack": 4,
@@ -2902,7 +2906,7 @@
     },
     {
       "id": 1068,
-      "name": "Chrono Construct",
+      "name": "Self-Inspecting Engine",
       "type": "MINION",
       "cost": 6,
       "attack": 5,
@@ -3089,7 +3093,9 @@
       "keywords": [
         "SHROUD"
       ],
-      "selectors": [],
+      "selectors": [
+        "SELF"
+      ],
       "actionTags": [],
       "tribe": "BEAST",
       "setId": "PENDINGHAM",
@@ -3296,7 +3302,7 @@
     },
     {
       "id": 1074,
-      "name": "Void Shriek",
+      "name": "The Library Ghost",
       "type": "MINION",
       "cost": 5,
       "attack": 5,
@@ -3319,7 +3325,7 @@
     },
     {
       "id": 1075,
-      "name": "Kira, Blade of Shadows",
+      "name": "The Anonymous Complainant",
       "type": "MINION",
       "cost": 6,
       "attack": 5,
@@ -3401,7 +3407,9 @@
       "keywords": [
         "BULWARK"
       ],
-      "selectors": [],
+      "selectors": [
+        "SELF"
+      ],
       "actionTags": [],
       "tribe": "CONSTRUCT",
       "setId": "PENDINGHAM",
@@ -3500,7 +3508,7 @@
     },
     {
       "id": 183,
-      "name": "Earthen Blessing",
+      "name": "Permission to Push Back",
       "type": "SPELL",
       "cost": 2,
       "attack": null,
@@ -3660,9 +3668,7 @@
       "durability": null,
       "class": "TEMPEST",
       "rarity": "COMMON",
-      "keywords": [
-        "FERVOR"
-      ],
+      "keywords": [],
       "selectors": [],
       "actionTags": [],
       "tribe": "ELEMENTAL",
@@ -4136,7 +4142,7 @@
     },
     {
       "id": 1097,
-      "name": "Soulbound Revenant",
+      "name": "The Late Town Crier",
       "type": "MINION",
       "cost": 3,
       "attack": 1,
@@ -4311,16 +4317,18 @@
       "name": "Cinderplate Golem",
       "type": "MINION",
       "cost": 4,
-      "attack": 5,
+      "attack": 4,
       "health": 4,
       "durability": null,
       "class": "EMBERWARD",
       "rarity": "RARE",
-      "keywords": [
-        "OVERWHELM"
+      "keywords": [],
+      "selectors": [
+        "ANY_CHARACTER"
       ],
-      "selectors": [],
-      "actionTags": [],
+      "actionTags": [
+        "DAMAGE_SINGLE"
+      ],
       "tribe": "CONSTRUCT",
       "setId": "PENDINGHAM",
       "collectible": true,
@@ -4531,7 +4539,7 @@
     },
     {
       "id": 1110,
-      "name": "Abyssal Devourer",
+      "name": "Harbor Master",
       "type": "MINION",
       "cost": 6,
       "attack": 4,
@@ -4645,7 +4653,7 @@
     },
     {
       "id": 1112,
-      "name": "Deathweaver",
+      "name": "Executor of the Estate",
       "type": "MINION",
       "cost": 2,
       "attack": 2,
@@ -4849,10 +4857,10 @@
       "durability": null,
       "class": "VERDANT",
       "rarity": "RARE",
-      "keywords": [
-        "ARCANE_SURGE"
+      "keywords": [],
+      "selectors": [
+        "ANY_FRIENDLY_MINION"
       ],
-      "selectors": [],
       "actionTags": [],
       "tribe": "FEY",
       "setId": "PENDINGHAM",
@@ -4884,7 +4892,7 @@
     },
     {
       "id": 1120,
-      "name": "World-Titan",
+      "name": "The Prize Pumpkin",
       "type": "MINION",
       "cost": 9,
       "attack": 10,
@@ -5055,16 +5063,17 @@
       "name": "Bridge Warden",
       "type": "MINION",
       "cost": 5,
-      "attack": 5,
-      "health": 5,
+      "attack": 4,
+      "health": 6,
       "durability": null,
       "class": "NIGHTVEIL",
       "rarity": "EPIC",
       "keywords": [
-        "BULWARK",
-        "LIFEDRAIN"
+        "BULWARK"
       ],
-      "selectors": [],
+      "selectors": [
+        "ANY_ENEMY_MINION"
+      ],
       "actionTags": [],
       "tribe": "HUMAN",
       "setId": "REKINDLING",
@@ -5401,7 +5410,7 @@
     },
     {
       "id": 203,
-      "name": "Channeled Pyroclasm",
+      "name": "Fire Drill",
       "type": "SPELL",
       "cost": 6,
       "attack": null,
@@ -5886,13 +5895,15 @@
       "name": "Thornsprout Cub",
       "type": "MINION",
       "cost": 2,
-      "attack": 2,
-      "health": 3,
+      "attack": 1,
+      "health": 2,
       "durability": null,
       "class": "VERDANT",
       "rarity": "COMMON",
       "keywords": [],
-      "selectors": [],
+      "selectors": [
+        "SELF"
+      ],
       "actionTags": [],
       "tribe": "BEAST",
       "setId": "REKINDLING",
@@ -6291,7 +6302,7 @@
     },
     {
       "id": 217,
-      "name": "Contract Kill",
+      "name": "Signed Delivery",
       "type": "SPELL",
       "cost": 4,
       "attack": null,
@@ -6493,7 +6504,7 @@
     },
     {
       "id": 1169,
-      "name": "Fortified Colossus",
+      "name": "Public Works Project",
       "type": "MINION",
       "cost": 5,
       "attack": 5,
@@ -6525,8 +6536,12 @@
       "keywords": [
         "BULWARK"
       ],
-      "selectors": [],
-      "actionTags": [],
+      "selectors": [
+        "ENEMY_HERO"
+      ],
+      "actionTags": [
+        "DAMAGE_SINGLE"
+      ],
       "tribe": "CONSTRUCT",
       "setId": "REKINDLING",
       "collectible": true,
@@ -6631,11 +6646,13 @@
       "durability": null,
       "class": "TEMPEST",
       "rarity": "RARE",
-      "keywords": [
-        "ARCANE_SURGE"
+      "keywords": [],
+      "selectors": [
+        "ANY_ENEMY"
       ],
-      "selectors": [],
-      "actionTags": [],
+      "actionTags": [
+        "DAMAGE_RANDOM"
+      ],
       "tribe": "HUMAN",
       "setId": "REKINDLING",
       "collectible": true,
@@ -6718,11 +6735,11 @@
     },
     {
       "id": 1176,
-      "name": "Vael Herald of the Storm",
+      "name": "Vael, Weather Correspondent",
       "type": "MINION",
-      "cost": 7,
-      "attack": 6,
-      "health": 6,
+      "cost": 5,
+      "attack": 3,
+      "health": 5,
       "durability": null,
       "class": "TEMPEST",
       "rarity": "LEGENDARY",
@@ -6730,11 +6747,9 @@
         "DOUBLESTRIKE"
       ],
       "selectors": [
-        "ANY_ENEMY"
+        "SELF"
       ],
-      "actionTags": [
-        "DAMAGE_AOE"
-      ],
+      "actionTags": [],
       "tribe": "ELEMENTAL",
       "setId": "REKINDLING",
       "collectible": true,
@@ -6876,7 +6891,7 @@
     },
     {
       "id": 225,
-      "name": "Tempest's Fury",
+      "name": "Weather Advisory",
       "type": "SPELL",
       "cost": 4,
       "attack": null,
@@ -7154,7 +7169,7 @@
       "rarity": "COMMON",
       "keywords": [],
       "selectors": [
-        "ANY_ENEMY_MINION"
+        "ANY_MINION"
       ],
       "actionTags": [
         "DAMAGE_AOE"
@@ -7313,7 +7328,7 @@
       "id": 166,
       "name": "Petrify",
       "type": "SPELL",
-      "cost": 4,
+      "cost": 3,
       "attack": null,
       "health": null,
       "durability": null,
@@ -7323,9 +7338,7 @@
       "selectors": [
         "ANY_MINION"
       ],
-      "actionTags": [
-        "REMOVAL"
-      ],
+      "actionTags": [],
       "tribe": null,
       "setId": "REKINDLING",
       "collectible": true,

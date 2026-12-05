@@ -3,7 +3,7 @@
   "_moments": {
     "play": "The minion's ON_PLAY summon beat -- what it says arriving on the board.",
     "attack": "Said swinging into a target.",
-    "death": "Said dying. For Kira Blade of Shadows and Caretaker Solen this coincides with their Toll (ON_DEATH) effect, so the line can lean into what the death itself does.",
+    "death": "Said dying. For The Anonymous Complainant and Caretaker Solen this coincides with their Toll (ON_DEATH) effect, so the line can lean into what the death itself does.",
     "_wiring": "NOT the audio.md event vocabulary (CardPlayed / hero power / friendly-summon-observer). Nothing routes 'attack' or 'death' to a card voice clip yet -- that hookup is separate, later work. This file is content, not wiring."
   },
   "cards": {
@@ -105,7 +105,7 @@
       }
     },
     "night_kira_blade_of_shadows": {
-      "card_name": "Kira, Blade of Shadows",
+      "card_name": "The Anonymous Complainant",
       "voice_name": "Emily E",
       "voice_id": "HBDoL4wkcalemIO0nUAu",
       "source": "https://elevenlabs.io/app/voice-lab/share/08d830cec0aea5bf6ea88c4a22c485d7461ce058ade7276be1d0c8a27cf0bb5e/HBDoL4wkcalemIO0nUAu",

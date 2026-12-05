@@ -35,6 +35,12 @@
     "background": "A cold desaturated blue stone hearth and soft grey ash bed, making the new orange flame the only warm element.",
     "notes": "Keep the event intimate and singular. No hands, phoenix, bonfire, fireplace room, runes, multiple coals, explosive burst, or human silhouette."
   },
+  "203": {
+    "subject": "A tidy line of Pendingham townsfolk filing out of a building in perfect order, led by a marshal with a whistle, while two big molten-orange fireballs streak in from above toward the empty building.",
+    "perspective": "Wide view at street level, the orderly line in the foreground and the fireballs the focal point upper centre.",
+    "background": "A cool blue-grey morning sky over ivory and gold townhouses. A chalkboard on an easel reads only a large tick mark.",
+    "notes": "Spell art. Bloodless: nobody is hurt, everyone is out. No raid-boss magic circle."
+  },
   "204": {
     "subject": "A broken stone water channel closes as two narrow ribbons of deep-teal current weave through opposite cracks and meet beneath a pale moon-silver shell clasp. Seafoam gathers along the repaired joint, and a single clear stream begins flowing forward again.",
     "perspective": "Close top-down three-quarter view centered on the channel break, shell clasp, joining currents, and restored stream path.",
@@ -114,10 +120,10 @@
     "notes": "No skull, target reticle, written name, blood, victim body, assassin hand, weapon, rune, or large green poison splash."
   },
   "217": {
-    "subject": "A taut blade-silver wire snaps a single dark wooden support pin in a precise quiet cut, causing a suspended iron counterweight to begin dropping out of frame. One black-gloved hand releases the wire while a toxic-lime wax bead on the severed pin identifies the prepared contract without text.",
-    "perspective": "Tight side-on three-quarter close view centered on the wire, breaking pin, releasing hand, and first movement of the counterweight.",
-    "background": "A warm amber-lit warehouse beam and ochre dust haze, providing strong contrast around the cold silver mechanism and black glove.",
-    "notes": "Imply the kill through engineered consequence; show no victim, corpse, blood, written contract, crossbow, giant trap, explosion, or full assassin."
+    "subject": "A courier in shadow-black and midnight purple holding out a small parcel and a quill, the parcel sealed with a black wax seal and tied with blade-silver string. Her face is shaded under a hood; only a polite smile shows.",
+    "perspective": "Close medium view, the parcel and quill sharp at the centre.",
+    "background": "A bright cream doorway with a pot of geraniums and a brass knocker. A signed receipt is pinned neatly to the door.",
+    "notes": "Spell art. Crisp and implied, never violent. No blood, no visible weapon in use."
   },
   "220": {
     "subject": "A single flexible lash of gold-white lightning curves through the air from a small storm-silver grip, its cyan inner trace tightening into one sharp loop just before the tip snaps straight. Three evenly spaced thunder beads show the wave traveling along the energy without forming a weapon of solid metal.",
@@ -150,10 +156,10 @@
     "notes": "A brief WIDE flash, thin and fast and shallow, never one thick heroic bolt and never a landscape catastrophe. No figures, no crater, no burning buildings."
   },
   "225": {
-    "subject": "A descending column of stormcloud-black drops four separate electric gold-white bolts at once into a rebuilt courtyard, the bolts braided with cyan double-traces and ringed by expanding charcoal thunder-rings. The strike points burn white and the courtyard flagstones are lifting.",
-    "perspective": "Wide slightly low three-quarter across the courtyard, framed so the whole braided strike and its outermost thunder-ring sit inside the image.",
-    "background": "A warm amber-lit settlement wall and its scaffolding beyond the courtyard, lit torches and thin warm ember-snow, kept far lower in value than the strike.",
-    "notes": "The storm itself is the subject: no hero, caster, or named figure anywhere in frame. Keep it a strike on ONE courtyard, not a burning city and not a landscape-wide apocalypse."
+    "subject": "A large official weather notice nailed to a post, being torn off by a howling storm of storm-silver wind and electric gold-white lightning, with a backdraft arc snaking back toward the post.",
+    "perspective": "Medium view, the post and flapping notice centred against the storm.",
+    "background": "A warm sunlit village green on one side. On the other, a soggy town official in a cape holding a freshly printed notice, a beat too late.",
+    "notes": "Spell art. No text on the notice. Dramatic storm, deadpan official."
   },
   "226": {
     "subject": "A figure caught mid-dissolve: the near half still solid in shadow-black leather and blade-silver buckles, the far half already unravelling into midnight purple-grey shadow-smoke that streams sideways and stops at a hard vanishing edge, leaving a faint bone-white outline where the body was.",
@@ -431,6 +437,12 @@
     "background": "A warm amber council chamber of aged ochre stone and low candles, contrasting with her cool dark silhouette.",
     "notes": "Shroud is the vanishing mantle. Queen is influence, not monarchy: no crown, ornate throne, swarm of faces, giant wings, weapon, seductive pose, or readable documents."
   },
+  "1169": {
+    "subject": "A huge, half-finished granite construct statue of a civic hero, iron-black veining and rusted bronze fittings, striding forward with its scaffolding still attached. Workmen in hard caps cling to the scaffold.",
+    "perspective": "Low wide view, the construct striding toward the viewer through the centre.",
+    "background": "A clear pale overcast sky over a green town square. A signboard shows a small architect's drawing of a much smaller statue.",
+    "notes": "Not another colossus portrait: the scaffolding and workmen make it a public-works job."
+  },
   "1172": {
     "subject": "A fist-sized wisp formed from a charcoal storm-knot skitters just above a stone rail, its three cyan filament legs touching down in rapid sequence and leaving short gold-white static ticks. A single storm-silver eye-point faces the direction of travel.",
     "perspective": "Macro low side-on three-quarter view with the complete tiny wisp, three filament legs, and short motion path centered inside the frame.",
@@ -456,10 +468,10 @@
     "notes": "Bulwark is grounded containment, not a shield bubble. No humanoid knight, weapon, giant robot, lightning attack, cloud body, extra sentinels, or copied Spring Coil shape."
   },
   "1176": {
-    "subject": "Vael is a powerful humanoid elemental formed from a compact charcoal thunderhead wrapped in layered storm-silver armor ribbons, lunging forward with two distinct gold-white arm arcs that strike on opposite sides of one centered cyan core. Below the calm mask-like face, two tiny ochre-clad watchkeepers recoil behind a broken parapet as the dark elemental bears down on them.",
-    "perspective": "Low dynamic medium-full three-quarter view with Vael's face, cyan core, complete lunging torso, and both separated arm arcs inside the middle 70%.",
-    "background": "A warm ember-orange sky above a pale ochre plateau, silhouetting the dark elemental while preserving the two bright strike paths.",
-    "notes": "Doublestrike is two arm arcs in one action. Keep the two frightened watchkeepers tiny and subordinate to Vael. No giant titan scale, weapon, crown, wings, army, full tornado body, or duplicate of Zael's upright storm-lord pose."
+    "subject": "A storm elemental in storm-silver and cyan with electric gold-white arcs, shaped like a reporter in a long coat, leaning into the gale while talking earnestly into a brass speaking-horn. His hair is a lightning bolt.",
+    "perspective": "Medium three-quarter view, the correspondent tilted against the wind in the centre.",
+    "background": "A warm golden field under a single dark storm cell. A small crowd of villagers watches from under a striped awning, sipping tea.",
+    "notes": "Legendary. Earnest, not wrathful. No crown, no throne, no grand elemental court."
   },
   "1177": {
     "subject": "A small elemental sprite no bigger than a hand lantern: a tight knot of electric gold-white arc-light with two distinct crackling limbs that mirror each other exactly, storm-silver motes orbiting a dense charcoal core.",

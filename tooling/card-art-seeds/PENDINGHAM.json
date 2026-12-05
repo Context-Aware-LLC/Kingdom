@@ -101,6 +101,12 @@
     "background": "A warm ember-lit alley of scorched plaster and dark timber, pushed into soft focus behind the cool pale barrier.",
     "notes": "No fortress wall, no enormous magical dome, and no violent eruption. Scraped from the draft brief this card was generated from (stone_earth_barrier)."
   },
+  "183": {
+    "subject": "A squad of stocky stonewarden wall-builders in granite-grey plate with moss-green weathering, shields locked, stepping forward in unison from their own wall. The front builder holds up a stamped permission slip like a banner.",
+    "perspective": "Low wide view, the line of shields advancing toward the viewer.",
+    "background": "A clear pale overcast morning over a green field. The wall they came from has a neat, freshly cut doorway in it.",
+    "notes": "Orderly and deadpan. Spell art: no single hero portrait. No glowing earth magic."
+  },
   "185": {
     "subject": "One compact forked lightning bolt snaps from a small charcoal storm wisp into a waist-high broken standing stone in a ruined courtyard. The gold-white core carries a thin cyan double-trace and one tight thunder-ring at impact. Show a few bright chips and a small scorch mark, not an explosion. The lightning is the sole subject; no caster, no victim, no giant sky-filling storm, and no wide environmental destruction. Convey dangerous recoil through one faint broken afterimage curling back toward the cloud.",
     "perspective": "Tight ground-level view looking slightly upward along one diagonal bolt, with the strike point centered.",
@@ -143,6 +149,24 @@
     "background": "A warm sunlit sandstone harbour quay in ochre and gold, coiled rope and a stack of crates, clear afternoon sky. A row of other damp, tagged objects waits in an orderly line along the wall.",
     "notes": "Cold, patient and eerie-calm: the water takes the thing the way a clerk takes a parcel. Nothing written on the shell tag. No crashing wave, tentacles, ship, storm, drowning struggle or frightened face."
   },
+  "1017": {
+    "subject": "An old, faithful skeletal hound in a polished watchman's collar with a brass badge, sitting at attention beside a sentry box. A ghostly green-gold glow lights its eye sockets. It is pushing an unsigned form away with one paw.",
+    "perspective": "Low three-quarter view at hound height, the badge catching the light.",
+    "background": "A warm lamplit village gate at evening, honey stone and wildflowers. A pile of unopened retirement papers sits on the sentry box shelf.",
+    "notes": "Loyal and endearing, not ravenous. No bared fangs, no gore."
+  },
+  "1020": {
+    "subject": "A tall, dignified fire elemental in the shape of a woman, her body living molten orange and ember red with gold sparks, wearing a crisp official fire marshal's coat and a polished brass helmet that sits on the flames. She holds a clipboard in one hand that is somehow not burning and points sternly with the other. Her expression is calm and procedural.",
+    "perspective": "Low three-quarter hero view, full figure centred, the clipboard and pointing hand reading clearly in silhouette.",
+    "background": "A cool blue-grey Pendingham street at dusk, ivory townhouses with every window shut. A neat row of fire buckets stands along the wall, each one labelled and, deadpan, slightly on fire.",
+    "notes": "Legendary. Authoritative, not wrathful: no screaming face, no divine aura, no burning city. Bloodless."
+  },
+  "1027": {
+    "subject": "A tidy undead cemetery clerk in iron grey and bone-white, with sleeve garters and a quill, standing at a little lectern among headstones. He is updating a large ledger of plots with complete seriousness. Two small cheerful shade-spirits in sickly green-gold grave-light hover at his shoulder, waiting to be assigned.",
+    "perspective": "Medium three-quarter view from slightly above, the open ledger at the centre.",
+    "background": "A bright spring cemetery of daffodils and clean pale-blue sky. One headstone has a small 'VACANT' flag stuck in its grass.",
+    "notes": "Bureaucratic, not occult. No altar, no sacrifice imagery, no cult robes."
+  },
   "1038": {
     "subject": "A hulking four-limbed shape woven entirely out of thick living roots and packed dark earth, with no face — just a dense knot where a head would be, and a chest cavity glowing faint honey-gold from the sap inside it. It is walking forward with real weight behind it, one root-fist already through a low drystone wall that is coming apart ahead of it, clods and small stones spraying out at knee height.",
     "perspective": "Frontal three-quarter view at chest height, the whole striding silhouette centred, the breaking wall kept low in the frame so nothing competes with the body.",
@@ -162,10 +186,10 @@
     "notes": "Bulwark reads through the folded-arms, gate-like stance and the rooted feet, never through a literal wall or a shield. Keep it to a single figure at mid-board scale: no forest, no titanic world-tree, no glowing magic, no second creature."
   },
   "1041": {
-    "subject": "A four-legged behemoth about the size of a war elephant, its whole body a knotted mass of pale enormous roots torn up from far underground, dark wet earth still packed between them and shedding as it moves. Its head is low and blunt with no eyes, ringed by a collar of broken root-tips like tusks. It is mid-charge, shouldering straight through the trunk of a dead tree that splinters across its chest, hind legs still dragging fresh soil up out of the ground behind it.",
-    "perspective": "Side-on three-quarter charging view at head height, the full body length inside the frame with the splintering trunk crossing low, so the motion reads left-to-right at a glance.",
-    "background": "Cold pale blue-grey rainfall over flat drowned ground, low in contrast and desaturated, so the warm root-brown bulk and the dark packed earth are the only solid mass in the frame.",
-    "notes": "Overwhelm reads through the splintering trunk and the earth being hauled up. It is a beast, not a treefolk — no face, no arms, no antlers, nothing humanoid, no rider. Big, but one charging animal rather than a landscape event."
+    "subject": "An enormous, overgrown hedge with a sly fey face formed in its leaves, forest green with golden honey blossoms, pushing out over a garden wall and through a picket fence. Living-root brown branches flex like arms.",
+    "perspective": "Low wide view looking up, the hedge looming but friendly in the centre.",
+    "background": "A cool pale-blue morning over a neat village street. A pair of shears lies bent on the path, beside a small 'Regulation Height' sign it has completely overtaken.",
+    "notes": "Not a world-root, not a behemoth beast. Mischievous, not monstrous."
   },
   "1042": {
     "subject": "A towering ancient of the deep wood — a walking tree with a trunk-body of fissured cedar bark, a crown of antlered branches still in full leaf, and a long slow stride. Golden honey sap runs bright in the fissures of its chest and down its forelimbs like veins beneath the bark. One heavy limb sweeps forward and low, shearing the top off a ruined stone wall as it comes on, leaves and bark-dust trailing behind it. A mantle of living canopy hangs from its shoulders, echoing Thalen Greenmantle's own cloak without depicting him.",
@@ -184,6 +208,12 @@
     "perspective": "Low close three-quarter portrait at the cub's eye level with its whole small body and sprout-tail centered and readable.",
     "background": "A cool blue-grey ruin floor in soft morning mist, providing clean value and temperature contrast behind the warm wood and fresh green growth.",
     "notes": "Keep it unmistakably young and fox-sized, with no antlers, armor, giant fangs, roaring pose, extra cubs, or dense foliage obscuring the silhouette."
+  },
+  "1057": {
+    "subject": "A calm water elemental surveyor in abyssal blue and pale moon-silver, standing waist-deep in clear floodwater with a tall striped measuring staff and a waterproof ledger. He is marking the water level with complete seriousness. Bioluminescent ticks glow along the staff.",
+    "perspective": "Three-quarter view at water level, the measuring staff a strong vertical through the centre.",
+    "background": "A golden-afternoon flooded village square, warm thatch and honey stone, with cheerful villagers sitting on their rooftops sharing a picnic. A painted waterline on the well has been carefully redone higher.",
+    "notes": "Bloodless and gentle; nobody in peril. Not a drowned giant, not a titan."
   },
   "1062": {
     "subject": "A small, narrow humanoid construct whose body is literally a freestanding bronze armature: open rib-like struts, precise hinge joints, a round arc-blue core, and no bulky armor. It stands on a workbench and presents a freshly ejected blank parchment sheet from a slot in its chest, like a quiet mechanical herald. The design is useful and slightly worn, not heroic or intimidating.",
@@ -216,10 +246,16 @@
     "notes": "No enormous rifle, cannon, muzzle explosion, target reticle, scope markings, ammunition belt, cape, or battlefield destruction. Scraped from the draft brief this card was generated from (clock_clockwork_sniper)."
   },
   "1067": {
-    "subject": "A sleek quadrupedal hunting construct shaped like a low mechanical panther, built from interchangeable matte black-steel modules joined by pale brass locking rings. It prowls across a frost-white stone beam with one paw lifted; two small magenta-violet memory cores are visible inside opened flank compartments, designed to release intact if the body is destroyed. A few hairline arc-blue seams remain secondary. Its silhouette is agile and predatory but still machine-like.",
-    "perspective": "Low side three-quarter view at beam height, showing the entire stalking body from head to tail and keeping both glowing flank cores readable in the central area.",
-    "background": "An open ruined viaduct during pale ember-snow, with a hazy ash-pink sky, bone-white masonry, and muted mauve distance. The near-black stalker reads as a clean dark silhouette against the bright outdoor background.",
-    "notes": "Palette priority: ash pink, bone white, and mauve environment; matte black and pale brass subject; two magenta-violet cores; arc-blue only in hairline seams. The two memory cores quietly foreshadow drawing two cards on death. No gore, no prey, no pack, and no oversized monster staging."
+    "subject": "A lanky brass automaton assembled slightly wrong, tarnished copper limbs, one bolt sticking out, proudly standing beside its open crate. At its feet a single small leftover part has grown tiny legs and is marching off with a toolbox of its own. Arc-blue spark-glow in the joints.",
+    "perspective": "Medium full-figure view at eye level, the automaton centred and the leftover part in the foreground corner.",
+    "background": "A warm parchment-amber workshop floor scattered with packing straw and a large unfolded instruction sheet with diagrams only.",
+    "notes": "Charming, not menacing. Not a stalker, no hunting pose, no red eyes."
+  },
+  "1068": {
+    "subject": "A stout brass-and-copper construct with an oiled dark-steel frame, peering at its own chest panel through a jeweller's loupe built into one eye. A small arm on its back is stamping its own shoulder with an inspection stamp. A soft arc-blue glow comes from its core.",
+    "perspective": "Three-quarter view, slightly low, the construct filling the centre with a strong rounded silhouette.",
+    "background": "A cool, airy white-and-sky-blue inspection yard with chalk lines on the flagstones. A clipboard on a post shows a long column of ticks.",
+    "notes": "Shield-like and sturdy (it guards). No time magic, no clocks warping, no glowing runes."
   },
   "1069": {
     "subject": "A colossal autonomous clockwork engine shaped like a walking astronomical observatory: a broad oiled-steel body wrapped in interlocking brass rings, enormous counterweighted shoulders, and a crown of slowly turning gears surrounding one brilliant arc-blue lens. Its chest is open just enough to reveal a precise blue-white mainspring core, while one massive shield-like forearm plants forward as it advances. Tarnished copper cabling and suspended pendulums show immense functional complexity without visual clutter. The machine is ancient but exquisitely maintained, implacable rather than angry; no pilot, no exposed human figure, no writing, numerals, or rune-like marks.",
@@ -252,16 +288,16 @@
     "notes": "Palette priority: wine, burgundy, and pink background; bone-white and black serpent; concentrated toxic-lime throat and venom. Rare-card presence, but still an animal-scale asp."
   },
   "1074": {
-    "subject": "A sleek, wingless Nightveil spirit rises from a tapering column of shadow-smoke, its upper body shaped like a narrow predatory manta with long blade-edged shoulders and two folded scythe-like arms. A smooth bone-white faceplate has split vertically into a deep lightless mouth as it releases one visible circular shriek-wave edged in toxic lime and blade-silver. The wave extinguishes the nearest amber flames as it passes, while the spirit's outer edges vanish into midnight-purple wisps—suggesting enemies struck and allies concealed without depicting a crowd. Its silhouette must remain elegant and lethal, not bulky or monstrous. One spirit only; no wings, tentacles, floating skulls, letters, sigils, or runes.",
-    "perspective": "Eye-level close three-quarter view at the instant of the shriek; the spirit's skull-like face and the first shock ring dominate the central 70%.",
-    "background": "A ruined processional hall glowing with dim amber braziers and warm ochre dust; the cool black-purple spirit cuts across the soft firelit masonry.",
-    "notes": "Scraped from the draft brief this card was generated from (night_void_shriek)."
+    "subject": "A stern, translucent ghost librarian in pale bone-white and midnight purple-grey, hair in a severe bun, one finger raised to her lips. A visible ring of silence ripples outward from her, and books around her have floated neatly back onto their shelves.",
+    "perspective": "Medium view at eye level between two bookcases, the raised finger at the visual centre.",
+    "background": "A warm, honey-lit reading room of dark wood and green lamps. A row of startled readers has been frozen mid-sentence, mouths open, pages still.",
+    "notes": "Not cosmic horror. No void, no shrieking mouth, no tentacles. The silence is the effect."
   },
   "1075": {
-    "subject": "Kira is a lean adult woman and spirit-assassin caught mid-lunge, her angular face clearly visible beneath an asymmetric bone-white forelock and swept-back dark hair. She wears layered shadow-silk and close silver scale pieces with no hood and no bulky armor. One long blade crosses forward in a clean diagonal while a shorter reverse-grip blade guards her flank; both are blade-silver with a restrained toxic-lime venom sheen only along their edges. Her trailing leg and cloak dissolve into midnight-purple shadow smoke, but her face, hands, and weapon silhouettes remain crisp. Her expression is controlled and merciless, not snarling. Keep her entire head and both blades visible; no extra fighters, no skull costume, no glowing glyphs.",
-    "perspective": "Eye-level dynamic three-quarter view at the instant she steps out of shadow, with her face and crossing blade silhouette centered inside the middle 70%.",
-    "background": "A collapsed bell-tower passage lit by low amber lanterns and ember-glow, soft and out of focus; warm ochre stone and smoky orange light sharply rim the cool black-purple assassin.",
-    "notes": "Scraped from the draft brief this card was generated from (night_kira_blade_of_shadows)."
+    "subject": "A cloaked woman in shadow-black and midnight purple, face hidden under a deep hood, sliding a folded complaint form through the slot of a large brass 'Complaints' box. A blade-silver letter-opener is tucked at her belt. Her posture is quick, precise and completely composed.",
+    "perspective": "Medium three-quarter view from behind her shoulder, the form and slot sharp at the centre.",
+    "background": "A bright marble palace corridor in ivory and gold. The complaints box is overflowing; a second, newer box has been installed beside it.",
+    "notes": "Legendary. Secretive, not violent. No blood, no daggers drawn, no visible face."
   },
   "1076": {
     "subject": "A knee-high defensive construct assembled from five rounded granite fieldstones, with two broad pebble arms locked together like a tiny barricade. A narrow rusted-bronze band holds its torso stones in place, pale quartz eyes glow beneath a slab-like brow, and small patches of moss soften the joints. It plants its short feet stubbornly between two fallen wall blocks, protective and immovable despite its humble size.",
@@ -366,10 +402,10 @@
     "notes": "Bulwark and Aegis should read together without a magical bubble. No weapon, humanoid knight, castle-scale body, cannon, spikes, or attack pose."
   },
   "1097": {
-    "subject": "A slender revenant in torn stone-grey traveling clothes kneels beside a cracked bronze soul-lantern, one translucent bone-white hand tethered to its warm amber flame by a single taut green-gold filament. Its bowed iron mask and still posture suggest obligation rather than aggression.",
-    "perspective": "Eye-level medium three-quarter view with the kneeling revenant, lantern, and complete tether line centered inside the frame.",
-    "background": "A cool moon-blue roadside shrine of weathered stone and sparse silver mist, contrasting with the lantern's warm focal glow.",
-    "notes": "One revenant and one lantern only. No chains around the whole body, screaming ghost, skull swarm, graveyard battle, or duplicate of the larger bulwark token."
+    "subject": "A cheerful, translucent undead town crier in faded red livery and a tricorn hat, ringing a large handbell and reading from a notice scroll. A couple of small, polite ghost villagers float in to listen.",
+    "perspective": "Medium view from street level, the crier centred with the bell raised.",
+    "background": "A sunny village square of patched bunting, timber houses and a lone goat. The living villagers are carefully going about their business and not looking.",
+    "notes": "Warm and silly, not a necromancer. No chains, no soul-binding glow."
   },
   "1098": {
     "subject": "A lean hound-sized drake crouches along a broken aqueduct, its overlapping slate-grey scales edged in moss green and its throat pouch glowing a restrained toxic lime. One clear venom bead gathers at a short ivory fang while, below the parapet, one tiny ochre-clad aqueduct worker drops a pale bucket and scrambles away from the creature.",
@@ -413,11 +449,17 @@
     "background": "A warm dim tide grotto lit by amber candles and distant ember-glow reflected across wet ochre rock, contrasting with the cool teal beast and pale mist.",
     "notes": "Venom is represented only by the one luminous bead and hollow spine. Keep the beast no larger than a house cat, with no giant teeth, attack splash, toxic cloud, extra animals, or catastrophic wave."
   },
+  "1110": {
+    "subject": "A broad, stern water elemental in deep teal and seafoam, shaped like a man in a harbor master's peaked cap and a brass-buttoned coat made of moving water. One arm is raised flat in a firm 'stop' gesture; the other holds a long ledger. Pale moon-silver glints in his buttons.",
+    "perspective": "Medium view from dock level, the raised palm the focal point in the centre.",
+    "background": "A warm sunlit harbor of ochre stone and red-sailed boats. Behind him a small boat is being turned around, its crew mid-shrug, and a second boat already sailing away from the dock on its own.",
+    "notes": "Cold and patient, not a sea monster. No tentacles, no jaws, no devouring."
+  },
   "1112": {
-    "subject": "A slight hooded undead artisan seated at a compact funerary loom of iron-grey rods and worn bronze gears. Bone-white fingers guide one sickly green-gold soul-thread through a narrow strip of completely blank ivory parchment; at the instant the thread snaps, the finished blank strip slips free into one waiting hand. The figure is solemn and diligent, not a grand reaper or combatant.",
-    "perspective": "Intimate eye-level three-quarter view focused on the complete seated silhouette, both hands, the small loom, and the single blank parchment strip, all centered with clean margins.",
-    "background": "A warm amber memorial workshop with dark cedar shelves, softly blurred candle niches, and muted ember-glow, providing warm value contrast behind the cool bone and iron subject.",
-    "notes": "Toll and card draw read through the snapped soul-thread releasing one blank parchment strip. No writing, symbols, extra cards, spider anatomy, giant loom, weapon, gore, or explosive magic."
+    "subject": "A neat, translucent undead executor in bone-white and funerary bronze, a gaunt gentleman in a high collar and spectacles, reading aloud from a long will unrolled to the floor. A sealed envelope with a green-gold wax seal is held out to the viewer.",
+    "perspective": "Medium portrait at eye level, the scroll and outstretched envelope leading the eye.",
+    "background": "A warm, sunlit parlour of rose wallpaper and mahogany. Deadpan detail: the small portrait on the wall behind him is of himself, framed in black ribbon.",
+    "notes": "Solemn and polite, not horror. No weaving of souls, no skulls, no gore."
   },
   "1117": {
     "subject": "A squat badger-sized plant beast built from knotted living roots, cedar-brown bark plates, and a dense crown of golden-honey thorn quills. It braces sideways across a narrow path with all four root-paws planted, while one dark emerald drop of venom hangs from the longest forward thorn. Fresh green shoots curl between the bark plates, making it feel stubbornly alive and defensive.",
@@ -430,6 +472,12 @@
     "perspective": "Low, ground-level, side-on — emphasize speed and horizontal motion, not height.",
     "background": "An open stretch of pale blue-grey dawn mist over chalky ground, cool and understated, with no dense green foliage behind the beast. The spare, high-key setting cleanly separates the warm russet-root and fern-gold body.",
     "notes": "Palette priority: pale blue-grey and chalk background; warm russet, fern-gold, and muted olive subject; a faint honey-gold healing glow trails from its footfalls. Restore 2 Health to your hero on play, so the glow stays small and easy to miss, not a spectacle."
+  },
+  "1120": {
+    "subject": "A colossal prize pumpkin, golden-orange and green with thick living-root vines, a faint fey face in its ribs, wearing an enormous blue first-prize rosette. It is as big as a house and completely calm.",
+    "perspective": "Low hero view from the ground, the pumpkin filling the centre with tiny villagers for scale.",
+    "background": "A bright cool-blue sky over a county fair. The fair's tents, bunting and carousel have all been rebuilt in a ring around the pumpkin, facing it.",
+    "notes": "Legendary. Majestic and deadpan, not a titan or giant. No face mugging; the joke is the scale."
   },
   "1196": {
     "subject": "A wiry, soot-smudged villager in charcoal patched leathers and a storm-silver scarf stands braced on a hilltop with both gloved hands on a kite string, hair standing straight up. The kite above is small and much-mended, tipped with a little copper weathercock. One thin electric gold-white arc runs down the string to the gloves. The expression is earnest and quietly pleased.",

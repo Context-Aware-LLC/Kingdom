@@ -235,7 +235,7 @@ namespace Kingdom.AI
         ///
         /// <para><b>The count is the whole point of this method.</b> It replaced a version that
         /// supplied exactly one ref per group, which left every card asking for two picks — 203
-        /// Channeled Pyroclasm's "Deal 6 damage to 2 enemies" among them — permanently unplayable by
+        /// Fire Drill's "Deal 6 damage to 2 enemies" among them — permanently unplayable by
         /// this driver, with no rejection to see because the intent was never submitted.</para>
         ///
         /// <para>Kept in step with Kingdom.Net.Server.Bots.GreedyAi.TryGroups.</para>
