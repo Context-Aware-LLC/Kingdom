@@ -243,7 +243,7 @@ namespace Kingdom.Net.Server.Bots
         ///
         /// <para><b>The count is the whole point of this method.</b> It replaced a version that
         /// supplied exactly one ref per group, which left every card asking for two picks — 203
-        /// Channeled Pyroclasm's "Deal 6 damage to 2 enemies" among them — permanently unplayable
+        /// Fire Drill's "Deal 6 damage to 2 enemies" among them — permanently unplayable
         /// by this driver: drawn every game, cast never. Nothing reported it as a rejection either,
         /// because the intent was never submitted; the corpus soak's never-played row was the only
         /// trace it left.</para>

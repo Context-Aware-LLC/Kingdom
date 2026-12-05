@@ -10,8 +10,8 @@ namespace Kingdom.Presentation
     /// </summary>
     /// <remarks>
     /// <para><b>Creature kind outranks job title</b>, because a player expects to hear the body in
-    /// the picture: <i>Charnel Priest</i> is a skeleton in robes and rattles like bone rather than
-    /// intoning like a caster, and <i>Thornfang Matron</i> is a beast, not a serpent. That ordering
+    /// the picture: <i>Plot Reassignment Clerk</i> is undead behind a ledger and rattles like bone
+    /// rather than talking like an official, and <i>Thornfang Matron</i> is a beast, not a serpent. That ordering
     /// is the whole design of the table below.</para>
     ///
     /// <para><b>Rules are ordered and the first match wins, so a NEW RULE MUST BE PLACED BY HAND.</b>

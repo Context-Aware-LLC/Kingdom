@@ -206,7 +206,7 @@ namespace Kingdom.Core.Tests.CardBehavior
             Assert.That(s.Players[1].Board[0].CurrentHealth, Is.EqualTo(2));
         }
 
-        // ── Pyra's Wrath: herald auto-deals 2 to enemy hero ──────────────────────
+        // ── Pyra, Fire Marshal (1020): herald auto-deals 2 to enemy hero ──────────────────────
 
         [Test]
         public void PyrasWrath_Herald_Deals_Two_To_Enemy_Hero()

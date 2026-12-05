@@ -271,9 +271,10 @@
     "src": "b7c67e64dc7b6a6b"
   },
   "183": {
-    "name": "Segen der Erde",
+    "name": "Genehmigter Gegenstoß",
     "text": "Gib allen befreundeten Dienern mit {kw:bulwark} +2/+0.",
-    "src": "b462ed84438f6ba5"
+    "flavor": "Die Mauerkolonne darf vorrücken. Formular 7-B, in dreifacher Ausfertigung.",
+    "src": "30d0c4051875d099"
   },
   "184": {
     "name": "Stampfen",
@@ -371,9 +372,10 @@
     "src": "ca842e91617908fb"
   },
   "203": {
-    "name": "Gebündelter Pyroklasmus",
+    "name": "Feuerübung",
     "text": "Verursache {dmg:6} Schaden an 2 Feinden.",
-    "src": "d54b8fe2f80c418c"
+    "flavor": "Alle verließen das Gebäude in bester Ordnung. Das Gebäude nicht.",
+    "src": "5996086e0268e72d"
   },
   "204": {
     "name": "Kanalflicker",
@@ -441,9 +443,10 @@
     "src": "120ad6f8a1c8f857"
   },
   "217": {
-    "name": "Auftragsmord",
+    "name": "Einschreiben",
     "text": "Vernichte einen Diener und ziehe eine Karte.",
-    "src": "9a990b7a61b18b21"
+    "flavor": "Unterschrift erforderlich. Unterschrift erhalten.",
+    "src": "d93afb7ddf171642"
   },
   "218": {
     "name": "Erdwall",
@@ -481,9 +484,10 @@
     "src": "59ec3627a185c5c5"
   },
   "225": {
-    "name": "Zorn des Orkans",
+    "name": "Unwetterwarnung",
     "text": "{kw:backdraft} 2 und verursache {dmg:4} Schaden an allen Feinden.",
-    "src": "e0aa13a4be64cc5a"
+    "flavor": "Nach dem Sturm herausgegeben, der Genauigkeit halber.",
+    "src": "5f8ef533953463f0"
   },
   "226": {
     "name": "Schattenschlupf",
@@ -625,9 +629,10 @@
     "src": "bc7a507735fa19bb"
   },
   "1017": {
-    "name": "Gieriger Knochenhund",
+    "name": "Alter Wachhund",
     "text": "{kw:skirmish}.",
-    "src": "19d38fc8b026c689"
+    "flavor": "Im Dienst gestorben. Hat den Papierkram nicht akzeptiert.",
+    "src": "22509bc4475975a7"
   },
   "1018": {
     "name": "Thronloser König",
@@ -640,9 +645,10 @@
     "src": "364d3545ed7cfe25"
   },
   "1020": {
-    "name": "Pyras Zorn",
+    "name": "Pyra, Brandmeisterin",
     "text": "{kw:fervor}. Verursache {dmg:2} Schaden an allen Feinden.",
-    "src": "68670f6a06585621"
+    "flavor": "Sie hat noch nie ein Gebäude an ein Feuer ohne Genehmigung verloren.",
+    "src": "e81392f2c47acf66"
   },
   "1021": {
     "name": "Hohlflut-Sirene",
@@ -675,9 +681,10 @@
     "src": "c94b51d1263a1a90"
   },
   "1027": {
-    "name": "Beinhauspriester",
+    "name": "Sachbearbeiter für Grabstellen",
     "text": "Opfere einen befreundeten Diener: Beschwöre zwei {card:1191:plural}.",
-    "src": "e806887f3505138a"
+    "flavor": "Eine Grabstelle frei, zwei belegt. Die Bilanz stimmt.",
+    "src": "73f827be5e043506"
   },
   "1028": {
     "name": "Aschearchivar",
@@ -745,9 +752,10 @@
     "src": "97434b46a6f98212"
   },
   "1041": {
-    "name": "Weltwurzel-Behemoth",
+    "name": "Ungenehmigte Hecke",
     "text": "{kw:overwhelm}.",
-    "src": "a651eb4af5aa8178"
+    "flavor": "Jeden Frühling auf Vorschriftshöhe gestutzt. Im Sommer anderer Meinung.",
+    "src": "8fe750dff9122f30"
   },
   "1042": {
     "name": "Thalens Urahn",
@@ -826,9 +834,10 @@
     "src": "1c89c3bddaa75996"
   },
   "1057": {
-    "name": "Ertrunkener Titan",
+    "name": "Hochwassergutachter",
     "text": "{kw:drown:imp} einen feindlichen Diener.",
-    "src": "7c02d2891f379152"
+    "flavor": "Stellt fest, wer über der Wasserlinie steht, und berichtigt dann die Akten.",
+    "src": "fde08cead6d9e3a7"
   },
   "1058": {
     "name": "Hohlschalenwärter",
@@ -877,14 +886,16 @@
     "src": "ae2f22e6802346aa"
   },
   "1067": {
-    "name": "Modularer Pirscher",
+    "name": "Bausatz-Automat",
     "text": "Beschwöre eine {card:1131}.",
-    "src": "1a9a3bdcd51734e6"
+    "flavor": "Nach Anleitung gebaut. Ein Teil blieb übrig und hat inzwischen Arbeit gefunden.",
+    "src": "012bd72b99348cda"
   },
   "1068": {
-    "name": "Chrono-Konstrukt",
+    "name": "Selbstprüfende Maschine",
     "text": "{kw:vanguard}, {kw:aegis}.",
-    "src": "1531044d4dc850df"
+    "flavor": "Sie hat jede Prüfung bestanden, die sie je durchgeführt hat.",
+    "src": "04be8abc0efe03aa"
   },
   "1069": {
     "name": "Der Große Mechanismus",
@@ -914,14 +925,16 @@
     "src": "c41d5ee346699f98"
   },
   "1074": {
-    "name": "Leerenkreischer",
+    "name": "Das Bibliotheksgespenst",
     "text": "Verursache {dmg:2} Schaden an allen feindlichen Dienern.",
-    "src": "fbdb9e76935b622a"
+    "flavor": "Bat um Ruhe. Bekam sie.",
+    "src": "08308f13978bc7ec"
   },
   "1075": {
-    "name": "Kira, Schattenklinge",
+    "name": "Die anonyme Beschwerdeführerin",
     "text": "{kw:shroud}, {kw:skirmish}, {kw:vanguard}. {label:toll}: Verursache {dmg:4} Schaden am feindlichen Helden.",
-    "src": "9c5a07e87ae3894a"
+    "flavor": "Hat gegen jeden verzeichneten König Beschwerde eingereicht. Das Verzeichnis wurde ihretwegen angelegt.",
+    "src": "cb1183cec971df3b"
   },
   "1076": {
     "name": "Kieselwächter",
@@ -1030,9 +1043,10 @@
     "src": "023785c43c3b7dad"
   },
   "1097": {
-    "name": "Seelenwiedergänger",
+    "name": "Der selige Stadtausrufer",
     "text": "Ziehe eine Karte. {label:toll}: Beschwöre ein {card:1023}.",
-    "src": "519adc2607a4916c"
+    "flavor": "Verliest noch immer die Morgenbekanntmachungen. Weniger Leute hören zu, aber mehr davon sind Geister.",
+    "src": "47fb474f3b60d363"
   },
   "1098": {
     "name": "Giftschuppendrache",
@@ -1095,9 +1109,10 @@
     "src": "a344ebbb289a8bfe"
   },
   "1110": {
-    "name": "Abgrundverschlinger",
+    "name": "Hafenmeister",
     "text": "{kw:skirmish}. Schicke einen Diener auf die Hand seines Besitzers zurück.",
-    "src": "59a7c6f577cf9d3b"
+    "flavor": "Weist aus Prinzip jedes Schiff ab. Einige davon wollten gerade auslaufen.",
+    "src": "261d33be05c66490"
   },
   "1111": {
     "name": "Marens Avatar",
@@ -1105,9 +1120,10 @@
     "src": "0120c13b944b931e"
   },
   "1112": {
-    "name": "Todesweber",
+    "name": "Nachlassverwalter",
     "text": "{label:toll}: Ziehe eine Karte.",
-    "src": "14aeb1bef33023a4"
+    "flavor": "Verliest bei jeder Beerdigung das Testament, auch bei seiner eigenen.",
+    "src": "f2cc86dd9ad57cbd"
   },
   "1113": {
     "name": "Geisterwolf",
@@ -1145,9 +1161,10 @@
     "src": "c0599531722c664b"
   },
   "1120": {
-    "name": "Welttitan",
+    "name": "Der preisgekrönte Kürbis",
     "text": "{kw:bulwark}, {kw:overwhelm}.",
-    "src": "db2df5ddc1435a80"
+    "flavor": "Er gewann den Jahrmarkt. Der Jahrmarkt wurde seitdem um ihn herum verlegt.",
+    "src": "94d5ef656af750c2"
   },
   "1121": {
     "name": "Heimgekehrter Späher",
@@ -1393,9 +1410,10 @@
     "src": "f467d60a56df6c77"
   },
   "1169": {
-    "name": "Befestigter Koloss",
+    "name": "Öffentliches Bauvorhaben",
     "text": "{kw:overwhelm}.",
-    "src": "cac9ac49118342f8"
+    "flavor": "Im Grundsatz genehmigt, in der Praxis gebaut, irgendwann bezahlt.",
+    "src": "8dede44322245265"
   },
   "1170": {
     "name": "Unzerbrechliche Mauer",
@@ -1428,9 +1446,10 @@
     "src": "9e17a446471826a2"
   },
   "1176": {
-    "name": "Vael, Herold des Sturms",
+    "name": "Vael, Wetterkorrespondent",
     "text": "{kw:doublestrike}. {label:spell_cast}: Erhalte +1/+1.",
-    "src": "9a50a24fdbd9bb0e"
+    "flavor": "Berichtet live von jedem Sturm, und zwar aus seinem Inneren.",
+    "src": "270da3cb2e98531a"
   },
   "1177": {
     "name": "Knisterwichtel",
