@@ -3,6 +3,12 @@
 All notable changes to Kingdom of Bad Ideas are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.27] - 2026-12-05
+
+### Changed
+- 19 cards have new names, new flavor text and new art, in the Kingdom's own voice. Card rules
+  are unchanged, so your decks play exactly as before.
+
 ## [0.0.26] - 2026-11-30
 
 ### Changed
