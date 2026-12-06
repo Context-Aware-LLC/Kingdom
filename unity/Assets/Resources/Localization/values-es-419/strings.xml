@@ -69,7 +69,7 @@
     <string name="collection_query_search_hint">Buscar cartas</string>
     <string name="collection_scope_owned">Obtenidas</string>
     <string name="collection_scope_unowned">Faltantes</string>
-    <string name="collection_choose_another_deck">← Todos los mazos</string>
+    <string name="collection_choose_another_deck">‹ Todos los mazos</string>
     <string name="collection_deck_chooser_empty">Aún no hay mazos.</string>
     <string name="collection_manage_decks_button">Administrar mazos</string>
     <string name="collection_craft_retry">Actualizar</string>
@@ -177,8 +177,8 @@
     <string name="deck_menu_error_save_generic">No se pudo guardar el mazo. Inténtalo de nuevo.</string>
     <string name="deck_menu_error_delete">No se pudo eliminar el mazo — revisa la consola.</string>
     <string name="deck_menu_error_delete_connection">No se pudo eliminar el mazo. Revisa tu conexión e inténtalo de nuevo.</string>
-    <string name="deck_plate_tooltip_ready">%1$s · %2$s → %3$s — %4$d / %5$d</string>
-    <string name="deck_plate_tooltip_not_ready">%1$s · %2$s → %3$s — %4$s</string>
+    <string name="deck_plate_tooltip_ready">%1$s · %2$s › %3$s — %4$d / %5$d</string>
+    <string name="deck_plate_tooltip_not_ready">%1$s · %2$s › %3$s — %4$s</string>
     <string name="deck_roster_new_deck_tooltip">Empezar un mazo nuevo</string>
     <string name="deck_roster_limit_reached">El límite es de %1$d mazos. Elimina uno para hacer espacio.</string>
     <string name="deck_roster_error_load">No se pudieron cargar tus mazos guardados.</string>
@@ -189,7 +189,7 @@
     <string name="collection_drawer_title_editing">Editando mazo</string>
     <string name="collection_drawer_subtitle_editing">Toca una carta para agregarla</string>
     <string name="collection_drawer_subtitle_choose">Elige un mazo para editar</string>
-    <string name="collection_deck_choice_tooltip">%1$s · %2$s → %3$s · %4$d/%5$d</string>
+    <string name="collection_deck_choice_tooltip">%1$s · %2$s › %3$s · %4$d/%5$d</string>
     <string name="collection_deck_row_copies">x%1$d</string>
     <string name="collection_deck_chooser_empty_2">Aún no hay mazos — administra tus mazos para crear uno.</string>
     <string name="collection_deck_save_failed">No se pudieron guardar tus cambios. Revisa tu conexión e inténtalo de nuevo.</string>

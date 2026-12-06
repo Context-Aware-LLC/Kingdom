@@ -72,7 +72,7 @@
         <ui:VisualElement name="deck-drawer-scrim" class="deck-drawer-scrim"/>
         <ui:VisualElement name="deck-drawer" class="deck-drawer chrome-panel chrome-panel--outer">
             <ui:VisualElement class="deck-drawer__header">
-                <ui:Button name="choose-another-deck" text="← All decks" class="deck-drawer__back chrome-button chrome-button--secondary"/>
+                <ui:Button name="choose-another-deck" text="‹ All decks" class="deck-drawer__back chrome-button chrome-button--secondary"/>
             </ui:VisualElement>
             <ui:VisualElement name="deck-chooser-frame" class="deck-chooser-frame">
                 <ui:ScrollView name="deck-chooser" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" touch-scroll-type="Clamped" class="deck-chooser">
