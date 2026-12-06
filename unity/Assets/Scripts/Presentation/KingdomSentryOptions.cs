@@ -41,7 +41,12 @@ namespace Kingdom.Presentation
             // version+versionCode (the store build), e.g. 0.0.14+31 — what the symbols are uploaded
             // under and what the funnel's `build` key carries.
             options.Release = BuildStamp.ReleaseId;
-            options.Environment = Debug.isDebugBuild ? "development" : "production";
+            // A release build on an Android emulator is a test rig, not a player: its slow startup files
+            // 5-second AppHangs that outnumbered real devices' reports (8 of 15 errors in the 30 days to
+            // 12-04, all from one x86_64 image).
+            options.Environment = Debug.isDebugBuild ? "development"
+                : IsAndroidEmulator() ? "emulator"
+                : "production";
 
             // PII: nothing the SDK would add on its own. The IP is also pinned on the scope
             // (CrashReportingScope) so the server has nothing to infer from; the project's
@@ -65,6 +70,32 @@ namespace Kingdom.Presentation
             // SDK diagnostics only where a developer is reading logcat.
             options.Debug = Debug.isDebugBuild;
             options.DiagnosticLevel = SentryLevel.Warning;
+        }
+
+        /// <summary>
+        /// True on Google's emulator images (hardware <c>ranchu</c>/<c>goldfish</c>, model
+        /// <c>sdk_gphone…</c>). Deliberately narrow: a false positive would file a real player's crash
+        /// outside <c>production</c>. False in the editor, so the build-time pass is unaffected.
+        /// </summary>
+        static bool IsAndroidEmulator()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using var build = new AndroidJavaClass("android.os.Build");
+                string hardware = build.GetStatic<string>("HARDWARE") ?? "";
+                string model = build.GetStatic<string>("MODEL") ?? "";
+                return hardware == "ranchu" || hardware == "goldfish"
+                    || model.StartsWith("sdk_gphone", System.StringComparison.Ordinal)
+                    || model.StartsWith("Android SDK built for", System.StringComparison.Ordinal);
+            }
+            catch (System.Exception)
+            {
+                return false;
+            }
+#else
+            return false;
+#endif
         }
     }
 }
