@@ -69,7 +69,7 @@
     <string name="collection_query_search_hint">Karten suchen</string>
     <string name="collection_scope_owned">Im Besitz</string>
     <string name="collection_scope_unowned">Fehlend</string>
-    <string name="collection_choose_another_deck">← Alle Decks</string>
+    <string name="collection_choose_another_deck">‹ Alle Decks</string>
     <string name="collection_deck_chooser_empty">Noch keine Decks.</string>
     <string name="collection_manage_decks_button">Decks verwalten</string>
     <string name="collection_craft_retry">Aktualisieren</string>
@@ -171,8 +171,8 @@
     <string name="deck_menu_error_save_generic">Das Deck konnte nicht gespeichert werden. Bitte versuch es erneut.</string>
     <string name="deck_menu_error_delete">Das Deck konnte nicht gelöscht werden – siehe Konsole.</string>
     <string name="deck_menu_error_delete_connection">Das Deck konnte nicht gelöscht werden. Prüfe deine Verbindung und versuch es erneut.</string>
-    <string name="deck_plate_tooltip_ready">%1$s · %2$s → %3$s – %4$d / %5$d</string>
-    <string name="deck_plate_tooltip_not_ready">%1$s · %2$s → %3$s – %4$s</string>
+    <string name="deck_plate_tooltip_ready">%1$s · %2$s › %3$s – %4$d / %5$d</string>
+    <string name="deck_plate_tooltip_not_ready">%1$s · %2$s › %3$s – %4$s</string>
     <string name="deck_roster_new_deck_tooltip">Neues Deck beginnen</string>
     <string name="deck_roster_limit_reached">Mehr als %1$d Decks gehen nicht. Lösche eines, um Platz zu schaffen.</string>
     <string name="deck_roster_error_load">Deine gespeicherten Decks konnten nicht geladen werden.</string>
@@ -183,7 +183,7 @@
     <string name="collection_drawer_title_editing">Deck bearbeiten</string>
     <string name="collection_drawer_subtitle_editing">Tippe auf eine Karte, um sie hinzuzufügen</string>
     <string name="collection_drawer_subtitle_choose">Wähle ein Deck zum Bearbeiten</string>
-    <string name="collection_deck_choice_tooltip">%1$s · %2$s → %3$s · %4$d/%5$d</string>
+    <string name="collection_deck_choice_tooltip">%1$s · %2$s › %3$s · %4$d/%5$d</string>
     <string name="collection_deck_row_copies">x%1$d</string>
     <string name="collection_deck_chooser_empty_2">Noch keine Decks – erstelle eins in der Deckverwaltung.</string>
     <string name="collection_deck_save_failed">Deine Änderungen konnten nicht gespeichert werden. Prüfe deine Verbindung und versuch es erneut.</string>
