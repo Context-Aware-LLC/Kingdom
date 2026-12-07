@@ -293,10 +293,18 @@ namespace Kingdom.Presentation
             OpenPendingDeckIfAny();
 
             // Built after the pending deck has opened, so the one offer below teaches whichever
-            // state the player actually arrives in. It sits under the loading plate with the rest
-            // of the tree and is revealed with it.
+            // state the player actually arrives in. Offered only once the plate has lifted: under
+            // it the scroll is merely transparent, so it would unroll and the herald would speak
+            // to a loading screen (Sam, 2026-12-06).
             _tidbit = new FirstRunTidbit(_root);
             WireLessonGate();
+            if (_loading == null) OfferFirstLook();
+        }
+
+        /// <summary>The plate has faded out: paint the screen, then offer its first-look lesson.</summary>
+        private void OnPlateLifted()
+        {
+            RevealScreen();
             OfferFirstLook();
         }
 
@@ -593,7 +601,7 @@ namespace Kingdom.Presentation
                     LoadingOverlay.CollectionPlate);
             }
             if (_loading == null) return;   // no camera: the wall just paints in as it bakes
-            _loading.OnFadedOut += RevealScreen;
+            _loading.OnFadedOut += OnPlateLifted;
             _loadingSince = Time.realtimeSinceStartup;
 
             // THE PLATE IS BEHIND THIS UI, ALWAYS. LoadingOverlay is world-space geometry parented
@@ -683,7 +691,7 @@ namespace Kingdom.Presentation
             // strand the plate on top of another screen.
             if (_loading != null)
             {
-                _loading.OnFadedOut -= RevealScreen;
+                _loading.OnFadedOut -= OnPlateLifted;
                 Destroy(_loading.gameObject);
             }
             _loading = null;
