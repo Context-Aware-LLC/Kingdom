@@ -1,3 +1,10 @@
+# Every text file is LF in the index AND on checkout, whatever core.autocrlf says. A clone made
+# while autocrlf=true checks everything out CRLF; once autocrlf goes false, every one of those files
+# reads as modified and blocks the next checkout (kingdom-training's game/ submodule: 545 files,
+# 2026-12-07). Tools that write CRLF (the Play Games plugin's settings file) normalize back on add.
+# Binary detection is git's own heuristic; the explicit `binary` rules below still win.
+* text=auto eol=lf
+
 # Normalize line endings. Shell scripts MUST stay LF or they break on the Linux CI runner
 # (`#!/usr/bin/env bash\r` is not a valid interpreter path).
 *.sh    text eol=lf
