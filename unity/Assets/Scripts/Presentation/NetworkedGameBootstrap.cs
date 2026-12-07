@@ -278,8 +278,8 @@ namespace Kingdom.Presentation
                     if (st == ConnectionState.Pairing || st == ConnectionState.Live) reachedServer = true;
                     switch (st)
                     {
-                        case ConnectionState.Connecting: if (!holdingForSeat) SetStatus(Loc.Get("matchmaking_status_connecting")); break;
-                        case ConnectionState.Pairing:    if (!holdingForSeat) SetStatus(Loc.Get(challenge ? "matchmaking_status_waiting_friend" : "matchmaking_status_waiting_opponent")); break;
+                        case ConnectionState.Connecting: if (!holdingForSeat) SetWaitStatus(Loc.Get("matchmaking_status_connecting")); break;
+                        case ConnectionState.Pairing:    if (!holdingForSeat) SetWaitStatus(Loc.Get(challenge ? "matchmaking_status_waiting_friend" : "matchmaking_status_waiting_opponent")); break;
                         case ConnectionState.Live:       SetStatus(Loc.Get("matchmaking_status_opponent_found")); break;
                     }
                     // Not on a capacity refusal: that is always before any match, the boot is about
@@ -291,7 +291,7 @@ namespace Kingdom.Presentation
                 });
 
                 Debug.Log($"[NetworkedGameBootstrap] connecting to {serverUrl}{(challenge ? " (friend challenge)" : "")} …");
-                if (!holdingForSeat) SetStatus(Loc.Get("matchmaking_status_connecting"));
+                if (!holdingForSeat) SetWaitStatus(Loc.Get("matchmaking_status_connecting"));
                 Task connect;
                 try { connect = net.ConnectAsync(new Uri(connectUrl)); }
                 catch (Exception ex)
@@ -335,7 +335,7 @@ namespace Kingdom.Presentation
                         {
                             holdingForSeat = false;
                             HideCourtFull();
-                            SetStatus(Loc.Get("matchmaking_status_waiting_opponent"));
+                            SetWaitStatus(Loc.Get("matchmaking_status_waiting_opponent"));
                         }
                     }
                     yield return null;
@@ -849,6 +849,14 @@ namespace Kingdom.Presentation
         {
             if (_versus != null) _versus.SetStatus(text);
             else if (_overlay != null) _overlay.SetStatus(text);
+        }
+
+        /// <summary><see cref="SetStatus"/> for a wait: on the boot plate a royal decree rides
+        /// under the line (Kingdom#8). The versus screen is not a wait, so it gets the line alone.</summary>
+        private void SetWaitStatus(string text)
+        {
+            if (_versus != null) _versus.SetStatus(text);
+            else if (_overlay != null) _overlay.SetWaiting(text);
         }
 
         /// <summary>Terminal boot failure. Whichever screen is up stays up — neither ever fades on
