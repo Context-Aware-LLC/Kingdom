@@ -128,7 +128,7 @@
     <string name="settings_password_saved">Guardada. Úsala la próxima vez que inicies sesión.</string>
     <string name="settings_password_failed">No se pudo guardar. Inténtalo de nuevo.</string>
     <string name="settings_account_registered">Miembro desde %1$s</string>
-    <string name="match_settings_confirm_subtitle">Esto cuenta como derrota.</string>
+    <string name="match_settings_confirm_subtitle">Esto cuenta como derrota.\nY un pequeño bochorno.</string>
     <string name="pack_vault_vault_banner_title">Un regalo para empezar</string>
     <string name="pack_vault_vault_banner_body">Ábrelos y quédate con todo lo que traen.</string>
     <string name="shop_shop_tab_packs">Sobres</string>
