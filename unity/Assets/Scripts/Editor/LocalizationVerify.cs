@@ -295,9 +295,11 @@ namespace Kingdom.Editor
                     if (!(node is XmlElement el)) continue;
                     if (el.Name == "string") rows[el.GetAttribute("name")] = el.InnerText;
                     else if (el.Name == "plurals")
+                    {
                         foreach (XmlNode item in el.ChildNodes)
                             if (item is XmlElement it)
                                 rows[el.GetAttribute("name") + "#" + it.GetAttribute("quantity")] = it.InnerText;
+                    }
                     // A pool is one row: a translation replaces it whole, at any length.
                     else if (el.Name == "string-array") rows[el.GetAttribute("name")] = el.InnerText;
                 }
