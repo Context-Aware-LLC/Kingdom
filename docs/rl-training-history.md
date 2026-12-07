@@ -27,20 +27,17 @@ beside it as [`rl-training-generation-1.md`](rl-training-generation-1.md).
 
 ## 1. What we are actually building
 
-A policy/value network that plays Kingdom well enough to be the game's bot. Not an explainable
-tactician — Sam set that standard explicitly on 2026-09-09
+A policy/value network that plays Kingdom well enough to be the game's bot. Not an explainable tactician — Sam set that standard explicitly on 2026-09-09
 (`decisions/emberfall-optimize-training-for-game-strength-not-perfect-tactics-20260909`):
 
 > a game-playing bot, not a brain-surgeon bot
 
 Promotion is decided **primarily by argmax game strength** against the parent and against Greedy AI.
-Critic metrics, confidence calibration and human review are supporting diagnostics, never standalone
-vetoes — and never standalone *approvals* either.
+Critic metrics, confidence calibration and human review are supporting diagnostics, never standalone vetoes — and never standalone *approvals* either.
 
 ## 2. The machine that runs experiments
 
-Built through August, proven repeatedly since. Every generation follows the same loop, and the loop
-itself has not been the problem:
+Built through August, proven repeatedly since. Every generation follows the same loop, and the loop itself has not been the problem:
 
 ```
 freeze cards → capture N training games → materialize corpus → export shards
@@ -303,10 +300,8 @@ absent from the t4 corpus. Compare against a **56-game subsample** of t4, not al
 ## 10. Deferred, on purpose
 
 - Live rendered spectator self-play — "monitored" means rollout health, not a viewer.
-- The generic JSON card-game review gym. The Kingdom review tool stays Kingdom-shaped until it
-  is understood.
-- The full decision-class taxonomy as a *blocker*. It remains a diagnostic; training does not wait
-  for it.
+- The generic JSON card-game review gym. The Kingdom review tool stays Kingdom-shaped until it is understood.
+- The full decision-class taxonomy as a *blocker*. It remains a diagnostic; training does not wait for it.
 - The reusable counterfactual policy evaluator (8-12 h estimate) — designed, not built.
 
 ## 11. The sampler, as built (2026-09-09)
@@ -314,9 +309,7 @@ absent from the t4 corpus. Compare against a **56-game subsample** of t4, not al
 The capture half of §8 is implemented and tested. **No trainer, optimizer or holdout was touched.**
 
 - **`src/Kingdom.Tools.NetSoak/DistinctPlayKey.cs`** (new) — the play identity, versioned
-  (`SchemaVersion = 1`). Keyed from the **typed** `PlayerIntent`, not from JSON, which is what makes
-  the two wire spellings of a target a non-issue: `IntentJsonCodec.WriteTargets` picks bare-vs-object
-  purely from `Binding.Length == 0`, so the shape carries nothing the typed value does not.
+  (`SchemaVersion = 1`). Keyed from the **typed** `PlayerIntent`, not from JSON, which is what makes the two wire spellings of a target a non-issue: `IntentJsonCodec.WriteTargets` picks bare-vs-object purely from `Binding.Length == 0`, so the shape carries nothing the typed value does not.
 - **`CheckpointSeatPolicy`** — `CheckpointSelectionMode.Mixture`, `CheckpointSelection.Mixture(t, ε,
   seed)`, and `MixtureProbabilities(π, playKeys, ε)` returning the μ vector that the draw *and* the
   recorded probability both read. **`LogProbability()` was deleted, not left unused** — a second,
@@ -923,11 +916,9 @@ code never does, and what is it assumed to leave alone that nobody measured?
 | **`distill-s60-vw05-wellposed`** | **64.3%** | **0.154** | 0.270 | **take this one** |
 
 *parent critic: calibErr 0.3018, explVar 0.2010.* The recommended checkpoint is 144-80 over 224
-games, 41/50 decisive pairs, 95% CI [69.2%, 90.2%], clean -- and on held-out episodes it scores
-65.9% against the baseline's 63.9%, z = +4.49, McNemar p = 0.2356.
+games, 41/50 decisive pairs, 95% CI [69.2%, 90.2%], clean -- and on held-out episodes it scores 65.9% against the baseline's 63.9%, z = +4.49, McNemar p = 0.2356.
 
-**The best arena score belongs to the worst-conditioned model.** Promoting on the headline alone
-would have picked it.
+**The best arena score belongs to the worst-conditioned model.** Promoting on the headline alone would have picked it.
 
 Scripts, whose stdout every number above is: `work/credit-assignment/`, `work/arena-power/`.
 
