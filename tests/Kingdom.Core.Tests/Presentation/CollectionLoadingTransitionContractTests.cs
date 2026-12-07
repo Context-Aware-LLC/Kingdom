@@ -33,8 +33,12 @@ namespace Kingdom.Core.Tests.Presentation
                 Assert.That(source, Does.Not.Contain("_root.style.visibility = Visibility.Hidden;"),
                     "Inherited visibility lets CardWall's inline Visibility.Visible leak tiles "
                     + "over the world-space loading plate.");
-                Assert.That(source, Does.Contain("_loading.OnFadedOut += RevealScreen;"),
+                Assert.That(source, Does.Contain("_loading.OnFadedOut += OnPlateLifted;"),
                     "The collection reveal must remain tied to the plate's completed fade.");
+                Assert.That(source, Does.Match(
+                        @"private void OnPlateLifted\(\)\s*\{\s*RevealScreen\(\);"),
+                    "The plate's fade-out handler must reveal the screen before anything else, "
+                    + "including the first-look lesson (Sam, 2026-12-06).");
             });
         }
 
