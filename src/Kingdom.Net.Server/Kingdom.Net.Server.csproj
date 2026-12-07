@@ -18,6 +18,7 @@
     <Deterministic>true</Deterministic>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <EnableRequestDelegateGenerator>false</EnableRequestDelegateGenerator>
   </PropertyGroup>
 
   <ItemGroup>
@@ -56,13 +57,12 @@
          EF-073/VULN-002 leans on this SAME reference for PlayerName.Check, so the display name
          arriving in HelloMsg is judged by the IDENTICAL predicate the client uses rather than a
          re-implementation free to drift from it. This assembly is UnityEngine-free precisely so
-         the server can take this reference — do not drop it if the pack binding ever moves out. -->
+         the server can take this reference — do not drop it if the pack binding ever moves out.
+         EF-071 also leans on it: the deckbuilder's own L1-L5 predicate, re-run server-side on
+         client-submitted decks (never trust the client). -->
     <ProjectReference Include="..\Kingdom.Core.Collection\Kingdom.Core.Collection.csproj" />
     <ProjectReference Include="..\Kingdom.Core.Serialization\Kingdom.Core.Serialization.csproj" />
     <ProjectReference Include="..\Kingdom.Core\Kingdom.Core.csproj" />
-    <!-- EF-071: the deckbuilder's own L1-L5 predicate, re-run server-side on client-submitted decks
-         (never trust the client). UnityEngine-free + float-free, so it does not touch the Firewall. -->
-    <ProjectReference Include="..\Kingdom.Core.Collection\Kingdom.Core.Collection.csproj" />
     <ProjectReference Include="..\Kingdom.Net.Protocol\Kingdom.Net.Protocol.csproj" />
     <!-- Live human-game capture emits the same raw episode contract consumed by the corpus builder. -->
     <ProjectReference Include="..\Kingdom.Training.Corpus\Kingdom.Training.Corpus.csproj" />
