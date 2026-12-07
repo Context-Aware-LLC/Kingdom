@@ -667,7 +667,7 @@ namespace Kingdom.Presentation
             LoadingOverlay plate = CoverWithPlate(collectionLine);
             if (plate == null) ShowRestoring(collectionLine);
             await CollectionGateway.SyncAsync(accessToken);
-            if (plate != null) plate.SetStatus(decksLine);
+            if (plate != null) plate.SetWaiting(decksLine);
             else ShowRestoring(decksLine);
             await RosterGateway.SyncAsync(accessToken);
             SetBusy(false, null);
@@ -697,7 +697,7 @@ namespace Kingdom.Presentation
         {
             LoadingOverlay plate = LoadingOverlay.Create(Camera.main, LoadingOverlay.GatesPlate);
             if (plate == null) return null;
-            plate.SetStatus(status);
+            plate.SetWaiting(status);
             _root.SetEnabled(false);
             _root.style.opacity = 0f;
             return plate;

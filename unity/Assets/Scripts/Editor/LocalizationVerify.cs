@@ -18,7 +18,8 @@ namespace Kingdom.Editor
     /// keyword whose English name drifted from the word the card body bolds, and a translation whose
     /// <c>%n$</c> slots do not match the English row (it prints the wrong value, or throws), and a
     /// literal key the code asks for that English does not have (it prints the key), and an
-    /// achievement row that drifted from <see cref="AchievementTexts"/>, its source. It also WARNS,
+    /// achievement row that drifted from <see cref="AchievementTexts"/>, its source, and a rotating
+    /// pool (<c>string-array</c>) under fifteen lines or with a line repeated. It also WARNS,
     /// without failing, on every English row a translation lacks: such a row shows in English, and
     /// 137 of them sat unnoticed in German until 2026-11-26.
     ///
@@ -41,6 +42,7 @@ namespace Kingdom.Editor
                 TranslationsKeepTheirSlots,
                 EveryKeyTheCodeAsksForExists,
                 AchievementRowsMatchTheSource,
+                PoolsHoldFifteenDistinctLines,
             };
             int failed = 0;
             foreach (Func<int> check in checks) failed += check();
@@ -184,7 +186,7 @@ namespace Kingdom.Editor
         {
             Dictionary<string, string> source = ReadFolder(Path.Combine(TableRoot, "values"));
             var wrong = new SortedSet<string>();
-            var call = new Regex(@"\bLoc\.(Get|Format|Plural)\(\s*""([^""]+)""\s*[,)]");
+            var call = new Regex(@"\bLoc\.(Get|Format|Plural|Pool)\(\s*""([^""]+)""\s*[,)]");
             foreach (string file in Directory.GetFiles("Assets/Scripts", "*.cs", SearchOption.AllDirectories))
                 foreach (Match m in call.Matches(File.ReadAllText(file)))
                 {
@@ -218,6 +220,37 @@ namespace Kingdom.Editor
             return wrong.Count == 0 ? 0 : Fail("AchievementRowsMatchTheSource", string.Join("; ", wrong));
         }
 
+        // Whimsy rule 3 (Kingdom#6): a rotating line comes from a pool of at least fifteen, so a
+        // player does not meet the same joke twice running. Holds for every language's copy of a
+        // pool, since a translation replaces the English one whole.
+        private static int PoolsHoldFifteenDistinctLines()
+        {
+            const int Floor = 15;
+            var wrong = new List<string>();
+            foreach (string dir in Directory.GetDirectories(TableRoot, "values*"))
+                foreach (string file in Directory.GetFiles(dir, "*.xml"))
+                {
+                    var doc = new XmlDocument();
+                    doc.Load(file);
+                    foreach (XmlNode node in doc.DocumentElement.ChildNodes)
+                    {
+                        if (!(node is XmlElement el) || el.Name != "string-array") continue;
+                        string where = Path.GetFileName(dir) + "/" + el.GetAttribute("name");
+                        var seen = new HashSet<string>();
+                        int count = 0;
+                        foreach (XmlNode item in el.ChildNodes)
+                        {
+                            if (!(item is XmlElement it) || it.Name != "item") continue;
+                            count++;
+                            string line = it.InnerText.Trim();
+                            if (!seen.Add(line)) wrong.Add($"{where}: \"{line}\" twice");
+                        }
+                        if (count < Floor) wrong.Add($"{where}: {count} lines, fewer than {Floor}");
+                    }
+                }
+            return wrong.Count == 0 ? 0 : Fail("PoolsHoldFifteenDistinctLines", string.Join("; ", wrong));
+        }
+
         // Not a failure: an untranslated row reads English, which is the designed fallback. But it is
         // invisible to anyone testing in English, so say how many there are every run.
         private static void ReportUntranslatedRows()
@@ -228,7 +261,7 @@ namespace Kingdom.Editor
                 var doc = new XmlDocument();
                 doc.Load(file);
                 foreach (XmlNode node in doc.DocumentElement.ChildNodes)
-                    if (node is XmlElement el && (el.Name == "string" || el.Name == "plurals")
+                    if (node is XmlElement el && (el.Name == "string" || el.Name == "plurals" || el.Name == "string-array")
                         && el.GetAttribute("translatable") != "false")
                         source.Add(el.GetAttribute("name"));
             }
@@ -265,6 +298,8 @@ namespace Kingdom.Editor
                         foreach (XmlNode item in el.ChildNodes)
                             if (item is XmlElement it)
                                 rows[el.GetAttribute("name") + "#" + it.GetAttribute("quantity")] = it.InnerText;
+                    // A pool is one row: a translation replaces it whole, at any length.
+                    else if (el.Name == "string-array") rows[el.GetAttribute("name")] = el.InnerText;
                 }
             }
             return rows;

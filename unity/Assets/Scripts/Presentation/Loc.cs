@@ -27,13 +27,15 @@ namespace Kingdom.Presentation
         /// <summary>The PlayerPrefs key holding the player's language pick.</summary>
         public const string PrefsKey = "settings.language";
         private const string Root = "Localization/";
-        private static readonly string[] TableFiles = { "strings", "glossary", "achievements", "banter", "heroes" };
+        private static readonly string[] TableFiles = { "strings", "glossary", "achievements", "banter", "heroes", "decrees" };
+        private static readonly IReadOnlyList<string> NoPool = new string[0];
 
         private sealed class Table
         {
             public readonly Dictionary<string, string> Strings = new Dictionary<string, string>();
             public readonly Dictionary<string, Dictionary<string, string>> Plurals =
                 new Dictionary<string, Dictionary<string, string>>();
+            public readonly Dictionary<string, List<string>> Pools = new Dictionary<string, List<string>>();
         }
 
         private static Table _source;
@@ -100,6 +102,19 @@ namespace Kingdom.Presentation
             string form = PluralRules.Category(_language, count);
             string s = PickPlural(_active, key, form) ?? PickPlural(_source, key, PluralRules.Category(Source, count));
             return s == null ? key : Fill(s, args);
+        }
+
+        /// <summary>
+        /// The lines of the <c>&lt;string-array&gt;</c> named <paramref name="key"/>, a pool a screen
+        /// rotates through (<see cref="RoyalDecrees"/>). A translated pool replaces the English one
+        /// whole, at any length; empty when not even English has it.
+        /// </summary>
+        public static IReadOnlyList<string> Pool(string key)
+        {
+            EnsureLoaded();
+            if (key == null) return NoPool;
+            if (_active.Pools.TryGetValue(key, out List<string> lines)) return lines;
+            return _source.Pools.TryGetValue(key, out lines) ? lines : NoPool;
         }
 
         /// <summary>The key whose ENGLISH text is exactly <paramref name="english"/>, or null.</summary>
@@ -206,7 +221,7 @@ namespace Kingdom.Presentation
             foreach (string file in TableFiles)
             {
                 var asset = Resources.Load<TextAsset>(folder + file);
-                if (asset != null) AndroidStrings.Read(asset.text, table.Strings, table.Plurals);
+                if (asset != null) AndroidStrings.Read(asset.text, table.Strings, table.Plurals, table.Pools);
             }
             return table;
         }
@@ -227,15 +242,16 @@ namespace Kingdom.Presentation
     }
 
     /// <summary>
-    /// Reads Android <c>strings.xml</c>: <c>&lt;string&gt;</c> and <c>&lt;plurals&gt;</c> rows, backslash
-    /// escapes, and <c>%n$s</c>/<c>%n$d</c> slots rewritten as <c>{n-1}</c> for <c>string.Format</c>.
-    /// Literal braces are not escaped: no row carries one, and <see cref="Loc"/> falls back to the
-    /// raw pattern when a format throws.
+    /// Reads Android <c>strings.xml</c>: <c>&lt;string&gt;</c>, <c>&lt;plurals&gt;</c> and
+    /// <c>&lt;string-array&gt;</c> rows, backslash escapes, and <c>%n$s</c>/<c>%n$d</c> slots rewritten
+    /// as <c>{n-1}</c> for <c>string.Format</c>. Literal braces are not escaped: no row carries one,
+    /// and <see cref="Loc"/> falls back to the raw pattern when a format throws.
     /// </summary>
     internal static class AndroidStrings
     {
         internal static void Read(string xml, Dictionary<string, string> strings,
-            Dictionary<string, Dictionary<string, string>> plurals)
+            Dictionary<string, Dictionary<string, string>> plurals,
+            Dictionary<string, List<string>> pools = null)
         {
             var doc = new XmlDocument();
             doc.LoadXml(xml);
@@ -255,6 +271,14 @@ namespace Kingdom.Presentation
                         if (item is XmlElement it && it.Name == "item")
                             forms[it.GetAttribute("quantity")] = Convert(it.InnerText);
                     plurals[name] = forms;
+                }
+                else if (el.Name == "string-array" && pools != null)
+                {
+                    var lines = new List<string>();
+                    foreach (XmlNode item in el.ChildNodes)
+                        if (item is XmlElement it && it.Name == "item")
+                            lines.Add(Convert(it.InnerText));
+                    pools[name] = lines;
                 }
             }
         }

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Royal decrees: the rotating line under a wait (loading plates, matchmaking, the quest strip,
+     the leaderboards) and the pool Today's Decree draws from. Add, edit or remove <item>s freely;
+     no code names a line. Every line shows UNDER a plain status that already says what is
+     happening, so each must make sense on any wait. Keep at least 15: LocalizationVerify fails a
+     pool below that, or one with a repeated line. A translation is the whole array in
+     values-<lang>/decrees.xml, any length; until one ships, that language reads these. -->
+<resources>
+    <string-array name="royal_decrees">
+        <item>Decree #14: Moats are for water, not opinions.</item>
+        <item>Decree #3: Nobody is to tell the King how many decrees there are.</item>
+        <item>Decree #7: Complaints must be filed in triplicate. The third copy is for the fire.</item>
+        <item>Decree #19: Prophecies must now be submitted two weeks in advance.</item>
+        <item>Decree #23: Catapults are not a postal service.</item>
+        <item>Decree #31: Dragons may not be used to light the candles in the archive. Again.</item>
+        <item>Decree #36: Fortune tellers must refund any future that does not arrive.</item>
+        <item>Decree #40: The drawbridge is raised at night and lowered by morning, not the other way round.</item>
+        <item>Decree #48: Ghosts are reminded that the cemetery has a curfew too.</item>
+        <item>Decree #52: A subcommittee will look into why there are so many subcommittees.</item>
+        <item>Decree #60: The tax on hats is repealed. The tax on heads remains.</item>
+        <item>Decree #66: The bridge is closed for repairs to the bridge repair office.</item>
+        <item>Decree #72: Duels are to be fought fairly, or at least in front of witnesses.</item>
+        <item>Decree #77: Peasants may revolt only during posted hours.</item>
+        <item>Decree #88: Knighthood is no longer awarded for simply being nearby.</item>
+        <item>Decree #91: The Crown regrets the previous decree and has scheduled a decree about it.</item>
+        <item>Decree #99: The good quill is still missing. Until further notice, decrees are written in charcoal.</item>
+        <item>Decree #103: The treasury will be counted again, more slowly this time.</item>
+        <item>Decree #114: The Royal Clockmaker was asked to shorten the meetings, not the hours.</item>
+        <item>Decree #120: The royal food taster is on leave. Eat at your own risk.</item>
+    </string-array>
+</resources>

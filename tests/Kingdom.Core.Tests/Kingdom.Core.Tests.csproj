@@ -74,6 +74,8 @@
              Link="Presentation\BackgroundLoadSequence.cs" />
     <Compile Include="..\..\unity\Assets\Scripts\Presentation\TablePropRules.cs"
              Link="Presentation\TablePropRules.cs" />
+    <Compile Include="..\..\unity\Assets\Scripts\Presentation\DecreeBag.cs"
+             Link="Presentation\DecreeBag.cs" />
     <!-- Unity-free authoring model/writer: compile and round-trip them without launching Unity. -->
     <Compile Include="..\..\unity\Assets\Scripts\Editor\EditableCard.cs"
              Link="Editor\EditableCard.cs" />

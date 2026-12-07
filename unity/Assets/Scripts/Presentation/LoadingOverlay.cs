@@ -66,6 +66,10 @@ namespace Kingdom.Presentation
         private float _wordmarkScale;
         private TextMeshPro _status;
         private float _statusShown;               // 0→1 entrance of the status line
+        private string _waitLine;                 // SetWaiting's plain line; null when not waiting
+        private string _decree;                   // the decree under it
+        private float _decreeAt;
+        private const float DecreeSeconds = 9f;
 
         private float _t0;
         private bool _matchReady;
@@ -193,11 +197,32 @@ namespace Kingdom.Presentation
         }
 
         /// <summary>Progress/tip line — PLACEHOLDER surface until the indicator design pass.
-        /// First call fades the line in ("the indicator appears as its tracked work begins").</summary>
+        /// First call fades the line in ("the indicator appears as its tracked work begins").
+        /// Ends any wait <see cref="SetWaiting"/> started, decree included.</summary>
         public void SetStatus(string text)
         {
             if (_destroyed || _status == null) return;
+            _waitLine = null;
+            _decree = null;
             _status.text = text;
+        }
+
+        /// <summary>
+        /// A wait the player can only sit through: <paramref name="plain"/> says what is happening and
+        /// a royal decree rides under it (Kingdom#8), redrawn every <see cref="DecreeSeconds"/> for as
+        /// long as the wait lasts. A new wait line keeps the decree on screen, so Connecting →
+        /// Waiting changes the first line only.
+        /// </summary>
+        public void SetWaiting(string plain)
+        {
+            if (_destroyed || _status == null) return;
+            if (_decree == null)
+            {
+                _decree = RoyalDecrees.Next();
+                _decreeAt = Time.time;
+            }
+            _waitLine = plain;
+            _status.text = RoyalDecrees.Beneath(plain, _decree);
         }
 
         /// <summary>Optional 0–1 hook into the orb's _Progress (design pending; defaults to 1).</summary>
@@ -355,6 +380,14 @@ namespace Kingdom.Presentation
             // Wordmark entrance: fade + slight scale settle.
             float enter = EaseOutCubic(Mathf.Clamp01((t - WordmarkDelay) / WordmarkInDuration));
             bool revealDone = enter >= 1f;
+
+            // A long wait (an unbounded matchmaking queue) gets something new to read.
+            if (_waitLine != null && !_failed && Time.time - _decreeAt > DecreeSeconds)
+            {
+                _decree = RoyalDecrees.Next();
+                _decreeAt = Time.time;
+                _status.text = RoyalDecrees.Beneath(_waitLine, _decree);
+            }
 
             // Status line entrance: fades in once it has text (the tracked work began).
             bool statusActive = _status != null && _status.text.Length > 0;

@@ -1047,7 +1047,7 @@ namespace Kingdom.Presentation
             if (_questList != null) _questList.Clear();
             if (_questStatus != null)
             {
-                _questStatus.text = Loc.Get("common_loading_quests");
+                _questStatus.text = RoyalDecrees.Beneath(Loc.Get("common_loading_quests"));
                 _questStatus.RemoveFromClassList("mm-quest-status--hidden");
             }
         }
@@ -1456,7 +1456,7 @@ namespace Kingdom.Presentation
             CancellationToken token = BeginBoardRead();
 
             _leaderboardList?.Clear();
-            SetLeaderboardStatus(Loc.Get("common_calling_the_keepers"), error: false, visible: true);
+            SetLeaderboardStatus(RoyalDecrees.Beneath(Loc.Get("common_calling_the_keepers")), error: false, visible: true);
             if (_leaderboardUpdated != null)
                 _leaderboardUpdated.text = Loc.Get("main_menu_leaderboard_updated");
 
@@ -1502,7 +1502,7 @@ namespace Kingdom.Presentation
             CancellationToken token = BeginBoardRead();
 
             _leaderboardList?.Clear();
-            SetLeaderboardStatus(Loc.Get("common_calling_the_keepers"), error: false, visible: true);
+            SetLeaderboardStatus(RoyalDecrees.Beneath(Loc.Get("common_calling_the_keepers")), error: false, visible: true);
             if (_leaderboardUpdated != null) _leaderboardUpdated.text = " ";
 
             var gateway = new HttpKingGateway(CollectionGateway.BaseUrl, new UnityWebRequestAuthHttp(KingTimeoutSeconds));
@@ -1570,7 +1570,7 @@ namespace Kingdom.Presentation
             CancellationToken token = BeginBoardRead();
 
             _leaderboardList?.Clear();
-            SetLeaderboardStatus(Loc.Get("common_calling_the_keepers"), error: false, visible: true);
+            SetLeaderboardStatus(RoyalDecrees.Beneath(Loc.Get("common_calling_the_keepers")), error: false, visible: true);
             if (_leaderboardUpdated != null) _leaderboardUpdated.text = " ";
 
             System.Collections.Generic.IReadOnlyList<RollEntry> roll;
