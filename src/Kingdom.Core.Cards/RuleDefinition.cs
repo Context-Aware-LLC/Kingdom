@@ -141,8 +141,8 @@ namespace Kingdom.Core.Cards
 
     /// <summary>
     /// Holds when the target the player chose for this play was one of his OWN characters of
-    /// <see cref="Kind"/> — the payoff half of a Kindle card: "Deal 2 damage to a character; a
-    /// friendly minion gains +2/+1" (Sam, 2026-10-06).
+    /// <see cref="Kind"/> — the payoff half of a Kindle card: "Deal 2 damage to a character; if it's
+    /// a friendly minion, it gains +2/+1 first" (Sam, 2026-10-06; wording 2026-12-07).
     ///
     /// <para><b>A rule carrying this is a RIDER: it never chooses.</b> It rides the choice an
     /// unconditioned rule on the same trigger makes. <c>Targeting</c> leaves it out of the choice

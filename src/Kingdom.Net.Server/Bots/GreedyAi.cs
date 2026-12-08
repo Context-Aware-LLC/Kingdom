@@ -330,8 +330,8 @@ namespace Kingdom.Net.Server.Bots
         }
 
         /// <summary>
-        /// The friendly targets a card's riders pay off on — "Deal 2 damage to a character; a
-        /// friendly minion gains +2/+1" (Sam, 2026-10-06). Without this the bot reads every
+        /// The friendly targets a card's riders pay off on — "Deal 2 damage to a character; if it's
+        /// a friendly minion, it gains +2/+1 first" (Sam, 2026-10-06). Without this the bot reads every
         /// damage card as hostile and the half of a Kindle card that grows your own board never
         /// shows up in a soak.
         ///

@@ -155,7 +155,7 @@ namespace Kingdom.Net.Server.Tests.Bots
             var validator = new CommandProcessor(db);
             GameState state = ChoiceOpen(new List<int>(), manaMax: 1);
             state.PendingChoice = null;
-            // 233 Kindle: "Deal 2 damage to a character; a friendly minion gains +2/+1."
+            // 233 Kindle: "Deal 2 damage to a character; if it's a friendly minion, it gains +2/+1 first."
             state.Players[0].Hand.Add(new CardInstance(state.NextInstanceId(), 233, Me) { Zone = Zone.Hand });
             var mine = new CardInstance(state.NextInstanceId(), 1061, Me)
             {

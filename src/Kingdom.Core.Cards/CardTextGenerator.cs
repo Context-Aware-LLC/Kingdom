@@ -458,8 +458,8 @@ namespace Kingdom.Core.Cards
         /// <para><b>The face and the resolver want opposite orders, and the rule list serves the
         /// resolver.</b> A minion rider is authored AHEAD of its damage so the buff lands first and
         /// a kindled body survives; the sentence still has to open with what the card does to
-        /// whatever you point it at — "Deal 2 damage to a character; a friendly minion gains
-        /// +2/+1." Same ruling as <see cref="VocabularyFirst"/>: the canonical rendering decides
+        /// whatever you point it at — "Deal 2 damage to a character; if it's a friendly minion, it
+        /// gains +2/+1 first." Same ruling as <see cref="VocabularyFirst"/>: the canonical rendering decides
         /// the word order, so the rules are free to say what the engine needs.</para>
         ///
         /// <para>Refuses a rider with no choosing rule on its trigger, or with two: either way the
@@ -545,10 +545,11 @@ namespace Kingdom.Core.Cards
         /// A rider as the clause behind the semicolon: what the chosen target gains if it was your
         /// minion, or what you get if it was your hero.
         ///
-        /// <para>The minion form names its subject — "a friendly minion gains +2/+1" — because the
-        /// subject IS the condition: no "if" is needed to say the payoff belongs to your own. The
-        /// hero form has no such subject to lean on, the payoff being yours rather than the
-        /// target's, so it says the condition outright.</para>
+        /// <para>Both forms say the condition outright and point back at the ONE target with "it":
+        /// "if it's a friendly minion, it gains +2/+1 first". The earlier minion form, "a friendly
+        /// minion gains +2/+1", read as a second, independent target — Sam read his own card that
+        /// way (2026-12-07). "first" is the resolver order: the buff lands before the damage, so a
+        /// kindled body can survive it. A keyword has no order a player can see, so it says none.</para>
         /// </summary>
         private static string RiderClause(RuleDefinition rule, ICardDatabase pool, string sourcePronoun)
         {
@@ -564,9 +565,9 @@ namespace Kingdom.Core.Cards
             switch (rule.Action)
             {
                 case ModifyStatsAction stats:
-                    return $"a friendly minion gains {Delta(stats.AttackDelta)}/{Delta(stats.HealthDelta)}";
+                    return $"if it's a friendly minion, it gains {Delta(stats.AttackDelta)}/{Delta(stats.HealthDelta)} first";
                 case GrantKeywordAction grant:
-                    return $"a friendly minion gains {KeywordWord(grant.Keyword)}";
+                    return $"if it's a friendly minion, it gains {KeywordWord(grant.Keyword)}";
                 default:
                     throw Unsupported("action", rule.Action.GetType().Name + " under TARGET_IS_FRIENDLY MINION");
             }

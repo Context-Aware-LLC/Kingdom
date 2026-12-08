@@ -43,7 +43,7 @@ namespace Kingdom.Core.Tests.CardBehavior
                 new ModifyStatsAction(attack, health,
                     new TargetSpec("ANY_FRIENDLY_MINION", TargetSelection.Of(1))));
 
-        /// <summary>"Deal N damage to a character; a friendly minion gains +A/+H." Rider first.</summary>
+        /// <summary>"Deal N damage to a character; if it's a friendly minion, it gains +A/+H first." Rider first.</summary>
         private static CardDefinition Kindle(int damage, int attack, int health)
             => Spell("kindle_" + damage + "_" + attack + "_" + health,
                 MinionRider(attack, health),

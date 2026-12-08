@@ -368,8 +368,8 @@
   },
   "202": {
     "name": "Llama atizada",
-    "text": "Inflige {dmg:3} de daño a un personaje; un esbirro aliado obtiene +3/+0.",
-    "src": "ca842e91617908fb"
+    "text": "Inflige {dmg:3} de daño a un personaje; si es un esbirro aliado, primero obtiene +3/+0.",
+    "src": "2523094a45e75208"
   },
   "203": {
     "name": "Simulacro de incendio",
@@ -526,8 +526,8 @@
   },
   "233": {
     "name": "Avivar",
-    "text": "Inflige {dmg:2} de daño a un personaje; un esbirro aliado obtiene +2/+1.",
-    "src": "8c25b6f3696a71fa"
+    "text": "Inflige {dmg:2} de daño a un personaje; si es un esbirro aliado, primero obtiene +2/+1.",
+    "src": "0ee4246ad730d169"
   },
   "234": {
     "name": "Garantía anulada",
@@ -554,8 +554,8 @@
   },
   "1002": {
     "name": "Fanático de brasas",
-    "text": "{kw:fervor}. Inflige {dmg:1} de daño a un personaje; un esbirro aliado obtiene +2/+0.",
-    "src": "c132b26c8b6feee1"
+    "text": "{kw:fervor}. Inflige {dmg:1} de daño a un personaje; si es un esbirro aliado, primero obtiene +2/+0.",
+    "src": "38c9acc1f080c772"
   },
   "1003": {
     "name": "Draco de ceniza",
@@ -1213,8 +1213,8 @@
   },
   "1130": {
     "name": "Guardián de la forja",
-    "text": "Inflige {dmg:2} de daño a un personaje; un esbirro aliado obtiene +2/+2.",
-    "src": "93fe7a70f7a92446"
+    "text": "Inflige {dmg:2} de daño a un personaje; si es un esbirro aliado, primero obtiene +2/+2.",
+    "src": "26eb04e05a076b3d"
   },
   "1131": {
     "name": "Esencia mecánica",

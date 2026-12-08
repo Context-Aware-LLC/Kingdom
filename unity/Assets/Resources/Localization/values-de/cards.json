@@ -368,8 +368,8 @@
   },
   "202": {
     "name": "Geschürte Flamme",
-    "text": "Verursache {dmg:3} Schaden an einem Charakter; ein befreundeter Diener erhält +3/+0.",
-    "src": "ca842e91617908fb"
+    "text": "Verursache {dmg:3} Schaden an einem Charakter; ist es ein befreundeter Diener, erhält er zuerst +3/+0.",
+    "src": "2523094a45e75208"
   },
   "203": {
     "name": "Feuerübung",
@@ -526,8 +526,8 @@
   },
   "233": {
     "name": "Anfachen",
-    "text": "Verursache {dmg:2} Schaden an einem Charakter; ein befreundeter Diener erhält +2/+1.",
-    "src": "8c25b6f3696a71fa"
+    "text": "Verursache {dmg:2} Schaden an einem Charakter; ist es ein befreundeter Diener, erhält er zuerst +2/+1.",
+    "src": "0ee4246ad730d169"
   },
   "234": {
     "name": "Erloschene Garantie",
@@ -554,8 +554,8 @@
   },
   "1002": {
     "name": "Glutzelot",
-    "text": "{kw:fervor}. Verursache {dmg:1} Schaden an einem Charakter; ein befreundeter Diener erhält +2/+0.",
-    "src": "c132b26c8b6feee1"
+    "text": "{kw:fervor}. Verursache {dmg:1} Schaden an einem Charakter; ist es ein befreundeter Diener, erhält er zuerst +2/+0.",
+    "src": "38c9acc1f080c772"
   },
   "1003": {
     "name": "Schlackendrache",
@@ -1214,8 +1214,8 @@
   },
   "1130": {
     "name": "Schmiedewärter",
-    "text": "Verursache {dmg:2} Schaden an einem Charakter; ein befreundeter Diener erhält +2/+2.",
-    "src": "93fe7a70f7a92446"
+    "text": "Verursache {dmg:2} Schaden an einem Charakter; ist es ein befreundeter Diener, erhält er zuerst +2/+2.",
+    "src": "26eb04e05a076b3d"
   },
   "1131": {
     "name": "Mechanische Essenz",
