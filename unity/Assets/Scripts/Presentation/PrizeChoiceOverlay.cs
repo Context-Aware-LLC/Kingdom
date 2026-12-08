@@ -139,11 +139,7 @@ namespace Kingdom.Presentation
             foreach (int id in _offer.BackIds)
             {
                 int choice = id;
-                CardBackDefinition back = CardBackCatalog.Resolve(choice);
-                var tile = new Button();
-                tile.AddToClassList("prize-back");
-                tile.EnableInClassList("prize-back--on", choice == _selected);
-                tile.tooltip = back.Name;
+                Button tile = Tile(choice, choice == _selected);
                 tile.clicked += () =>
                 {
                     if (_busy) return;
@@ -153,17 +149,59 @@ namespace Kingdom.Presentation
                         other.EnableInClassList("prize-back--on", other == tile);
                     _claim?.SetEnabled(true);
                 };
-
-                var art = new VisualElement();
-                art.AddToClassList("prize-back__art");
-                art.pickingMode = PickingMode.Ignore;
-                Sprite sprite = _sprites?.Get(back.SpriteKey);
-                if (sprite != null) art.style.backgroundImage = new StyleBackground(sprite);
-                tile.Add(art);
                 grid.Add(tile);
             }
             _list.Add(grid);
+            _list.style.display = DisplayStyle.Flex;
             _claim?.SetEnabled(!_busy && _selected != 0);
+        }
+
+        private Button Tile(int backId, bool on)
+        {
+            CardBackDefinition back = CardBackCatalog.Resolve(backId);
+            var tile = new Button();
+            tile.AddToClassList("prize-back");
+            tile.EnableInClassList("prize-back--on", on);
+            tile.tooltip = back.Name;
+
+            var art = new VisualElement();
+            art.AddToClassList("prize-back__art");
+            art.pickingMode = PickingMode.Ignore;
+            Sprite sprite = _sprites?.Get(back.SpriteKey);
+            if (sprite != null) art.style.backgroundImage = new StyleBackground(sprite);
+            tile.Add(art);
+            return tile;
+        }
+
+        /// <summary>
+        /// The last claim's answer, with nothing left to offer. The outcome takes the body's place
+        /// and the granted back stands alone where the choices were; with no back to show (gold, a
+        /// refusal, a gift on its way) the list goes, and the sheet shrinks to the message. Clearing
+        /// the list and leaving the rest read as an empty scroll with "Choose a card back" still on
+        /// it (Sam, 2026-12-08).
+        /// </summary>
+        private void ShowOutcome(PrizeChooseResult result, string message)
+        {
+            _offer = null;
+            if (_body != null) _body.text = message;
+            SetStatus(null);
+            if (_list != null)
+            {
+                _list.Clear();
+                bool showBack = result.Outcome == PrizeChooseOutcome.Granted &&
+                                result.BackId is int id && CardBackDefinitions.TryGet(id, out _);
+                if (showBack)
+                {
+                    var grid = new VisualElement();
+                    grid.AddToClassList("prize-grid");
+                    Button tile = Tile(result.BackId.Value, on: true);
+                    tile.pickingMode = PickingMode.Ignore;
+                    grid.Add(tile);
+                    _list.Add(grid);
+                }
+                _list.style.display = showBack ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+            SetFooter(claimable: false);
         }
 
         private async Task ClaimAsync()
@@ -213,9 +251,7 @@ namespace Kingdom.Presentation
             }
 
             // Nothing left to offer: say what became of this one, and leave only Close.
-            _list?.Clear();
-            SetStatus(message);
-            SetFooter(claimable: false);
+            ShowOutcome(result, message);
         }
 
         private static bool Offers(IReadOnlyList<PrizeChoiceOffer> offers, int reign)
