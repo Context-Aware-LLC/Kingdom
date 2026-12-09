@@ -51,6 +51,71 @@ namespace Kingdom.Core.Tests.Presentation
                 new HeroPowerHolds(0.35f, 0.45f, clockwrightBlueprint: 1.05f)), Is.Null);
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        public void Backstab_separates_face_damage_from_actual_buff_targets(int seat)
+        {
+            GameState state = State(CardClass.NIGHTVEIL);
+            InstanceId hero = state.Players[seat].Hero.Id;
+            InstanceId enemy = state.Players[1 - seat].Hero.Id;
+            var first = new InstanceId(6);
+            var second = new InstanceId(4);
+            var other = new InstanceId(5);
+            var events = new[]
+            {
+                Used(hero),
+                Effect(GameEventKind.DamageApplied, 2, hero, enemy, 2),
+                Effect(GameEventKind.StatsModified, 3, hero, first, 1),
+                Effect(GameEventKind.StatsModified, 4, first, other, 1), // unrelated trigger
+                Effect(GameEventKind.StatsModified, 5, hero, second, 1),
+                Effect(GameEventKind.StatsModified, 6, hero, first, 1), // no repeat sweep
+                Effect(GameEventKind.StatsModified, 7, hero, other, -1),
+            };
+
+            HeroPowerBeat? result = HeroPowerBeatClassifier.Classify(state, events, BackstabHolds);
+
+            Assert.That(result.HasValue, Is.True);
+            Assert.That(result!.Value.Delivery, Is.EqualTo(HeroPowerDelivery.NightveilBackstabShadow));
+            Assert.That(result.Value.Targets, Is.EqualTo(new[] { enemy }));
+            Assert.That(result.Value.BuffTargets, Is.EqualTo(new[] { first, second }));
+            Assert.That(result.Value.HoldSeconds, Is.EqualTo(1.8f));
+        }
+
+        [Test]
+        public void Backstab_keeps_the_face_strike_when_there_are_no_buffs()
+        {
+            GameState state = State(CardClass.NIGHTVEIL);
+            InstanceId hero = state.Players[0].Hero.Id;
+            InstanceId enemy = state.Players[1].Hero.Id;
+            HeroPowerBeat? result = HeroPowerBeatClassifier.Classify(state,
+                new[] { Used(hero), Effect(GameEventKind.DamageApplied, 2, hero, enemy, 2) }, BackstabHolds);
+
+            Assert.That(result.HasValue, Is.True);
+            Assert.That(result!.Value.Delivery, Is.EqualTo(HeroPowerDelivery.NightveilBackstabShadow));
+            Assert.That(result.Value.Targets, Is.EqualTo(new[] { enemy }));
+            Assert.That(result.Value.BuffTargets, Is.Empty);
+        }
+
+        [Test]
+        public void Backstab_keeps_a_buff_sweep_without_a_damage_event()
+        {
+            GameState state = State(CardClass.NIGHTVEIL);
+            InstanceId hero = state.Players[0].Hero.Id;
+            var minion = new InstanceId(3);
+            HeroPowerBeat? result = HeroPowerBeatClassifier.Classify(state,
+                new[] { Used(hero), Effect(GameEventKind.StatsModified, 2, hero, minion, 1) }, BackstabHolds);
+
+            Assert.That(result.HasValue, Is.True);
+            Assert.That(result!.Value.Delivery, Is.EqualTo(HeroPowerDelivery.NightveilBackstabShadow));
+            Assert.That(result.Value.Targets, Is.Empty);
+            Assert.That(result.Value.BuffTargets, Is.EqualTo(new[] { minion }));
+        }
+
+        private static HeroPowerHolds BackstabHolds => new HeroPowerHolds(0.35f, 0.45f, nightveilBackstabShadow: 1.8f);
+
+        private static GameEvent Effect(GameEventKind kind, ulong sequence, InstanceId source, InstanceId target, int amount)
+            => new GameEvent(kind, sequence, source, target, amount, EventFlags.None);
+
         private static GameEvent Used(InstanceId hero)
             => new GameEvent(GameEventKind.HeroPowerUsed, 1, hero, null, null, EventFlags.None);
 

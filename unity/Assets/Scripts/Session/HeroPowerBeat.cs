@@ -15,7 +15,7 @@ namespace Kingdom.Session
         GravekeepSappingBolt,
         /// <summary>A single fire bolt from Pyra's socket to the Searing Bolt target.</summary>
         EmberwardSearingBolt,
-        /// <summary>Nightveil's shadow rises beside the enemy hero for Backstab.</summary>
+        /// <summary>Backstab's enemy-hero shadow and its separate friendly Shroud sweep.</summary>
         NightveilBackstabShadow,
         StonewardenSummon,
         TidecallerSummon,
@@ -65,6 +65,8 @@ namespace Kingdom.Session
         public readonly InstanceId Hero;
         /// <summary>What the power hit, in emission order, each once.</summary>
         public readonly IReadOnlyList<InstanceId> Targets;
+        /// <summary>Friendly minions that received Backstab's Attack buff, in emission order.</summary>
+        public readonly IReadOnlyList<InstanceId> BuffTargets;
         public readonly float HoldSeconds;
         public readonly PlayerId SummonController;
         public readonly int SummonSlot;
@@ -72,12 +74,14 @@ namespace Kingdom.Session
 
         public HeroPowerBeat(HeroPowerDelivery delivery, InstanceId hero,
                              IReadOnlyList<InstanceId> targets, float holdSeconds,
+                             IReadOnlyList<InstanceId> buffTargets,
                              PlayerId summonController = default, int summonSlot = -1,
                              int summonBoardCount = 0)
         {
             Delivery = delivery;
             Hero = hero;
             Targets = targets;
+            BuffTargets = buffTargets;
             HoldSeconds = holdSeconds;
             SummonController = summonController;
             SummonSlot = summonSlot;
@@ -136,18 +140,27 @@ namespace Kingdom.Session
                 // StatsModified rather than damage; follow-up effects have their own source and
                 // are not part of this delivery.
                 var targets = new List<InstanceId>();
+                var buffTargets = new List<InstanceId>();
                 for (int j = i + 1; j < events.Count; j++)
                 {
                     GameEvent e = events[j];
+                    if (!e.Target.HasValue || !e.Source.HasValue || e.Source.Value != hero) continue;
+                    InstanceId target = e.Target.Value;
+                    // Read the actual gains, not the snapshot's Shroud flags. The snapshot is
+                    // post-command and could also contain changes made by follow-up triggers.
+                    if (delivery == HeroPowerDelivery.NightveilBackstabShadow &&
+                        e.Kind == GameEventKind.StatsModified && e.Amount.GetValueOrDefault() > 0)
+                    {
+                        if (!buffTargets.Contains(target)) buffTargets.Add(target);
+                        continue;
+                    }
                     bool delivered = e.Kind == GameEventKind.DamageApplied
                                   || (heroClass == CardClass.GRAVEKEEP && e.Kind == GameEventKind.StatsModified);
-                    if (!delivered || !e.Target.HasValue) continue;
-                    if (!e.Source.HasValue || e.Source.Value != hero) continue;
-                    if (!targets.Contains(e.Target.Value)) targets.Add(e.Target.Value);
+                    if (delivered && !targets.Contains(target)) targets.Add(target);
                 }
 
                 // Lightning with nothing to strike is just the cast.
-                if (targets.Count == 0 && delivery != HeroPowerDelivery.StonewardenSummon
+                if (targets.Count == 0 && buffTargets.Count == 0 && delivery != HeroPowerDelivery.StonewardenSummon
                                         && delivery != HeroPowerDelivery.TidecallerSummon
                                         && delivery != HeroPowerDelivery.ClockwrightBlueprint)
                     delivery = HeroPowerDelivery.None;
@@ -163,7 +176,8 @@ namespace Kingdom.Session
                     _ => holds.CastOnly,
                 };
                 if (hold <= 0f) return null;
-                return new HeroPowerBeat(delivery, hero, targets, hold, summonController, summonSlot, summonBoardCount);
+                return new HeroPowerBeat(delivery, hero, targets, hold, buffTargets,
+                                         summonController, summonSlot, summonBoardCount);
             }
 
             return null;
