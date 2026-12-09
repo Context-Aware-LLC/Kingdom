@@ -218,17 +218,37 @@ namespace Kingdom.Presentation
 
             if (beat.Delivery == HeroPowerDelivery.NightveilBackstabShadow)
             {
+                if (_board == null) return;
 #if UNITY_EDITOR
                 _uiSprites ??= new EditorUiSpriteProvider();
 #else
                 _uiSprites ??= new AddressableUiSpriteProvider();
 #endif
                 Sprite shadow = _uiSprites.Get(NightveilBackstabShadow.SpriteKey);
-                Transform target = beat.Targets.Count > 0 && _board != null
+                Transform target = beat.Targets.Count > 0
                     ? _board.ResolveCombatVisual(beat.Targets[0]) : null;
                 if (shadow != null && target != null)
                     StartCoroutine(NightveilBackstabShadow.Play(transform, shadow, target,
                         strikeInSeconds));
+
+                if (beat.BuffTargets.Count > 0)
+                {
+                    Sprite smoke = _uiSprites.Get(BoardController.ShroudSmokeLowerSpriteKey);
+                    if (smoke != null)
+                    {
+                        // A quick ripple across the buffed row. The last sweep crests on the
+                        // existing strike, so even a full board adds no extra playback hold.
+                        float stagger = NightveilBackstabShadow.SweepStaggerSeconds;
+                        float start = Mathf.Max(0f, strikeInSeconds - NightveilBackstabShadow.SweepLeadSeconds
+                                                  - (beat.BuffTargets.Count - 1) * stagger);
+                        for (int i = 0; i < beat.BuffTargets.Count; i++)
+                        {
+                            Transform minion = _board.ResolveCombatVisual(beat.BuffTargets[i]);
+                            if (minion != null)
+                                StartCoroutine(NightveilBackstabShadow.SweepMinion(smoke, minion, start + i * stagger));
+                        }
+                    }
+                }
                 return;
             }
 
