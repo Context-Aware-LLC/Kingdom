@@ -28,7 +28,7 @@ namespace Kingdom.Core.Tests.Presentation
 
         [TestCase(0)]
         [TestCase(1)]
-        public void Empower_plays_its_portrait_cast(int seat)
+        public void Empower_without_a_stat_gain_plays_its_portrait_cast(int seat)
         {
             GameState state = State(CardClass.VERDANT);
             InstanceId hero = state.Players[seat].Hero.Id;
@@ -39,6 +39,32 @@ namespace Kingdom.Core.Tests.Presentation
             Assert.That(result!.Value.Delivery, Is.EqualTo(HeroPowerDelivery.None));
             Assert.That(result.Value.Hero, Is.EqualTo(hero));
             Assert.That(result.Value.HoldSeconds, Is.EqualTo(0.35f));
+        }
+
+        [TestCase(0, false)]
+        [TestCase(0, true)]
+        [TestCase(1, false)]
+        [TestCase(1, true)]
+        public void Empower_delivers_growth_to_the_actual_recipient(int seat, bool selfCast)
+        {
+            GameState state = State(CardClass.VERDANT);
+            InstanceId hero = state.Players[seat].Hero.Id;
+            var minion = new InstanceId(3);
+            InstanceId recipient = selfCast ? hero : minion;
+            var events = new[]
+            {
+                Used(hero),
+                Effect(GameEventKind.StatsModified, 2, hero, recipient, 1),
+                Effect(GameEventKind.StatsModified, 3, new InstanceId(4), minion, 1),
+            };
+            var holds = new HeroPowerHolds(0.35f, 0.45f, verdantEmpower: 0.75f);
+
+            HeroPowerBeat? result = HeroPowerBeatClassifier.Classify(state, events, holds);
+
+            Assert.That(result.HasValue, Is.True);
+            Assert.That(result!.Value.Delivery, Is.EqualTo(HeroPowerDelivery.VerdantEmpower));
+            Assert.That(result.Value.Targets, Is.EqualTo(new[] { recipient }));
+            Assert.That(result.Value.HoldSeconds, Is.EqualTo(0.75f));
         }
 
         [Test]

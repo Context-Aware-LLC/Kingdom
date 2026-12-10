@@ -50,7 +50,7 @@ namespace Kingdom.Presentation
         [Tooltip("Seconds the cast effect takes to rise up the caster's portrait.")]
         [SerializeField, Range(0.1f, 1f)] private float heroCastSeconds = 0.35f * SpellSchoolEffects.Tempo;
         [Tooltip("Seconds from the first spark off the socket to the strike.")]
-        [SerializeField, Range(0.1f, 1f)] private float heroPowerLeadSeconds = 0.24f * SpellSchoolEffects.Tempo;
+        [SerializeField, Range(0.1f, 1f)] private float heroPowerLeadSeconds = 0.30f * SpellSchoolEffects.Tempo;
 
         /// <summary>How far in front of everything the reveal card rides while it is in flight, so
         /// it never clips into the hand fan it is leaving or the board row it is joining.</summary>
@@ -95,9 +95,10 @@ namespace Kingdom.Presentation
                                heroCastSeconds * BoltLeavesAtCast + heroPowerLeadSeconds,
                                PortraitCastEffect.TotalSeconds(NightveilBackstabShadow.PortraitWipeSeconds)
                                    + NightveilBackstabShadow.RiseSeconds,
-                               1.35f * SpellSchoolEffects.Tempo,
+                               heroCastSeconds * BoltLeavesAtCast + SummonHeroPowerEffect.LeadSeconds,
                                PortraitCastEffect.TotalSeconds(heroCastSeconds)
-                                   + ClockwrightBlueprintEffect.GatherSeconds);
+                                   + ClockwrightBlueprintEffect.GatherSeconds,
+                               SpellSchoolEffects.VerdantLeadSeconds);
 
         /// <summary>The tunables MatchRunner needs to know about — how long each card type's
         /// reveal holds up the rest of the command. Read by NetworkedGameBootstrap when it builds the
@@ -249,6 +250,39 @@ namespace Kingdom.Presentation
                         }
                     }
                 }
+                return;
+            }
+
+            if (beat.Delivery == HeroPowerDelivery.VerdantEmpower)
+            {
+                InstanceId recipient = beat.Targets[0];
+                Transform target = _board != null ? _board.ResolveCombatVisual(recipient) : null;
+                Vector3? at = target != null ? target.position : ResolvePosition(recipient);
+                Camera camera = Camera.main;
+                if (!at.HasValue || camera == null) return;
+
+                Transform empowerSocket = null;
+                // A self-cast grows around the hero. A minion cast sends vines from the socket.
+                if (recipient != beat.Hero)
+                    foreach (PlayerState ps in _state.Players)
+                        if (ps.Hero != null && ps.Hero.Id == beat.Hero)
+                        {
+                            empowerSocket = boardAnchors.HeroPowerAnchor(ps.Id);
+                            break;
+                        }
+#if UNITY_EDITOR
+                _uiSprites ??= new EditorUiSpriteProvider();
+#else
+                _uiSprites ??= new AddressableUiSpriteProvider();
+#endif
+                Sprite vine = empowerSocket != null ? _uiSprites.Get(SpellSchoolEffects.VerdantTravelKey) : null;
+                Sprite wreath = _uiSprites.Get(SpellSchoolEffects.VerdantTargetKey);
+                if (vine != null)
+                    StartCoroutine(SpellSchoolEffects.VineBolt(transform, vine, wreath, camera, empowerSocket,
+                        target, at.Value, strikeInSeconds));
+                else if (wreath != null)
+                    StartCoroutine(SpellSchoolEffects.Burst(transform, wreath, camera, target,
+                        at.Value, strikeInSeconds));
                 return;
             }
 

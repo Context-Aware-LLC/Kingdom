@@ -10,14 +10,15 @@ namespace Kingdom.Presentation
         private const int Columns = 4;
         private const int Rows = 4;
         private const int SortOrder = 82;
+        public const float LeadSeconds = 1.14f * SpellSchoolEffects.Tempo;
+        private const float TailSeconds = 0.30f * SpellSchoolEffects.Tempo;
 
         public static IEnumerator Play(Transform parent, Sprite sheet, Transform slot,
                                        float releaseInSeconds)
         {
-            const float leadSeconds = 0.92f * SpellSchoolEffects.Tempo;
-            const float tailSeconds = 0.24f * SpellSchoolEffects.Tempo;
-            float wait = Mathf.Max(0f, releaseInSeconds - leadSeconds);
-            float duration = Mathf.Min(releaseInSeconds, leadSeconds) + tailSeconds;
+            float wait = Mathf.Max(0f, releaseInSeconds - LeadSeconds);
+            float lead = Mathf.Clamp(releaseInSeconds, 0f, LeadSeconds);
+            float duration = lead + TailSeconds;
             if (wait > 0f) yield return new WaitForSeconds(wait);
             if (parent == null || sheet == null || slot == null) yield break;
 
@@ -50,10 +51,10 @@ namespace Kingdom.Presentation
                 elapsed += Time.deltaTime;
                 int frame = Mathf.Min(Columns * Rows - 1, Mathf.FloorToInt(elapsed / frameSeconds));
                 SpriteMaterials.Set(renderer, frames[frame]);
-                float scale = 2.15f * SpellSchoolEffects.Size / Mathf.Max(renderer.sprite.bounds.size.x, renderer.sprite.bounds.size.y);
+                float scale = 2.55f * SpellSchoolEffects.Size / Mathf.Max(renderer.sprite.bounds.size.x, renderer.sprite.bounds.size.y);
                 go.transform.localScale = Vector3.one * scale;
                 go.transform.position = slot.position + Vector3.back * 0.06f;
-                float fade = Mathf.InverseLerp(duration * 0.72f, duration, elapsed);
+                float fade = Mathf.InverseLerp(lead, duration, elapsed);
                 renderer.color = new Color(1f, 1f, 1f, 1f - fade);
                 yield return null;
             }

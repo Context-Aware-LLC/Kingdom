@@ -10,8 +10,8 @@ namespace Kingdom.Presentation
         public const string SpriteKey = "effect_hero_power_emberward";
         private const int SortOrder = 82;
         private const float DepthFraction = 0.06f;
-        private const float TrailThickness = 0.72f * SpellSchoolEffects.Size;
-        private const float BloomSeconds = 0.16f * SpellSchoolEffects.Tempo;
+        private const float TrailThickness = 0.90f * SpellSchoolEffects.Size;
+        private const float BloomSeconds = 0.25f * SpellSchoolEffects.Tempo;
         private static Sprite _impactSprite;
 
         public static IEnumerator Play(Transform parent, Sprite sprite, Camera camera,
@@ -68,13 +68,14 @@ namespace Kingdom.Presentation
             {
                 if (parent == null) break;
                 fade += Time.deltaTime;
-                float a = 1f - Mathf.Clamp01(fade / BloomSeconds);
+                float progress = Mathf.Clamp01(fade / BloomSeconds);
+                float a = 1f - progress;
                 Color c = Color.white; c.a = a;
                 bolt.color = c;
-                Color hot = new Color(1f, 0.56f, 0.16f, a * 0.9f);
+                Color hot = new Color(1f, 0.76f, 0.46f, 1f - progress * progress);
                 bloom.color = hot;
-                bloom.transform.localScale = Vector3.one * SpellSchoolEffects.Size * Mathf.Lerp(0.9f, 1.35f,
-                    Mathf.Clamp01(fade / BloomSeconds));
+                bloom.transform.localScale = Vector3.one * SpellSchoolEffects.Size
+                    * Mathf.Lerp(1.15f, 1.85f, Mathf.Sqrt(progress));
                 yield return null;
             }
 
@@ -94,8 +95,10 @@ namespace Kingdom.Presentation
                 {
                     float dx = (x + 0.5f - size * 0.5f) / (size * 0.5f);
                     float dy = (y + 0.5f - size * 0.5f) / (size * 0.5f);
-                    float a = Mathf.Pow(Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy)), 2f);
-                    pixels[y * size + x] = new Color(1f, 0.64f, 0.22f, a);
+                    float radius = Mathf.Sqrt(dx * dx + dy * dy);
+                    Color pixel = Color.Lerp(Color.white, new Color(1f, 0.50f, 0.14f), radius);
+                    pixel.a = Mathf.SmoothStep(1f, 0f, radius);
+                    pixels[y * size + x] = pixel;
                 }
                 texture.SetPixels(pixels);
                 texture.Apply();

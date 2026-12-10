@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Kingdom.Presentation
 {
     /// <summary>Gravekeep's Weaken: a narrow green siphon from the power socket, ending in a
-    /// brief emerald flash over the minion as its stats change.</summary>
+    /// contracting emerald flash over the minion as its stats change.</summary>
     internal static class GravekeepSappingStrike
     {
         private const int Segments = 7;
@@ -28,7 +28,7 @@ namespace Kingdom.Presentation
 
             var root = new GameObject("GravekeepSappingStrike").transform;
             root.SetParent(parent, true);
-            var bolt = MakeLine(root, "SappingBolt", 0.045f);
+            var bolt = MakeLine(root, "SappingBolt", 0.073f);
             Vector3[] points = BuildBolt(from, to);
             var flash = MakeFlash(root, to);
 
@@ -46,16 +46,14 @@ namespace Kingdom.Presentation
 
             bolt.enabled = false;
             flash.enabled = true;
-            const float flashSeconds = 0.08f * SpellSchoolEffects.Tempo;
-            float hold = flashSeconds;
-            while (hold > 0f)
+            const float flashSeconds = 0.24f * SpellSchoolEffects.Tempo;
+            for (float time = 0f; time < flashSeconds; time += Time.deltaTime)
             {
                 if (parent == null) break;
-                hold -= Time.deltaTime;
-                float pulse = 1f + 0.22f * Mathf.Sin(hold * 45f);
-                flash.transform.localScale = Vector3.one * (0.78f * SpellSchoolEffects.Size * pulse);
-                Color c = Green; c.a = Mathf.Clamp01(hold / flashSeconds);
-                flash.color = c;
+                float progress = time / flashSeconds;
+                flash.transform.localScale = Vector3.one * SpellSchoolEffects.Size
+                    * Mathf.Lerp(1.5f, 0.5f, progress * progress);
+                flash.color = new Color(1f, 1f, 1f, 1f - progress * progress);
                 yield return null;
             }
             if (root != null) Object.Destroy(root.gameObject);
@@ -104,8 +102,10 @@ namespace Kingdom.Presentation
             {
                 float dx = (x + .5f - size * .5f) / (size * .5f);
                 float dy = (y + .5f - size * .5f) / (size * .5f);
-                float a = Mathf.Pow(Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy)), 2f);
-                pixels[y * size + x] = new Color(Green.r, Green.g, Green.b, a * .82f);
+                float radius = Mathf.Sqrt(dx * dx + dy * dy);
+                float ring = Mathf.Clamp01(1f - Mathf.Abs(radius - 0.65f) / 0.28f);
+                float a = Mathf.SmoothStep(0f, 1f, ring);
+                pixels[y * size + x] = new Color(Green.r, Green.g, Green.b, a);
             }
             texture.SetPixels(pixels);
             texture.Apply();

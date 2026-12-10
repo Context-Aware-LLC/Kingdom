@@ -8,8 +8,7 @@ namespace Kingdom.Session
     {
         /// <summary>Nothing travels: the cast shows on the hero's portrait and nowhere else.</summary>
         None,
-        /// <summary>One bolt off the socket that forks part-way and strikes every target at the
-        /// same moment (Tempest's Chain Spark).</summary>
+        /// <summary>Tempest's Chain Spark jumps from the socket through its targets in order.</summary>
         ForkedLightning,
         /// <summary>A thin green bolt from Gravekeep's power to one weakened minion.</summary>
         GravekeepSappingBolt,
@@ -21,6 +20,8 @@ namespace Kingdom.Session
         TidecallerSummon,
         /// <summary>Blueprint light gathers at the caster's deck before its draw resolves.</summary>
         ClockwrightBlueprint,
+        /// <summary>Verdant's growth effect lands on the minion or hero receiving Empower.</summary>
+        VerdantEmpower,
     }
 
     /// <summary>How long a hero power entry is held, per look. Owned by the presentation, which
@@ -36,10 +37,12 @@ namespace Kingdom.Session
         public readonly float NightveilBackstabShadow;
         public readonly float SummonEffect;
         public readonly float ClockwrightBlueprint;
+        public readonly float VerdantEmpower;
 
         public HeroPowerHolds(float castOnly, float forkedLightning, float gravekeepSappingBolt = 0f,
                               float emberwardSearingBolt = 0f, float nightveilBackstabShadow = 0f,
-                              float summonEffect = 1.35f, float clockwrightBlueprint = 0f)
+                              float summonEffect = 1.35f, float clockwrightBlueprint = 0f,
+                              float verdantEmpower = 0f)
         {
             CastOnly = castOnly;
             ForkedLightning = forkedLightning;
@@ -48,6 +51,7 @@ namespace Kingdom.Session
             NightveilBackstabShadow = nightveilBackstabShadow;
             SummonEffect = summonEffect;
             ClockwrightBlueprint = clockwrightBlueprint;
+            VerdantEmpower = verdantEmpower;
         }
     }
 
@@ -136,9 +140,8 @@ namespace Kingdom.Session
                     if (!found) return null;
                 }
 
-                // The power's own result carries the hero as its source. Gravekeep weakens through
-                // StatsModified rather than damage; follow-up effects have their own source and
-                // are not part of this delivery.
+                // The power's own result carries the hero as its source. Weaken and Empower
+                // change stats, while follow-up effects have their own source.
                 var targets = new List<InstanceId>();
                 var buffTargets = new List<InstanceId>();
                 for (int j = i + 1; j < events.Count; j++)
@@ -154,8 +157,14 @@ namespace Kingdom.Session
                         if (!buffTargets.Contains(target)) buffTargets.Add(target);
                         continue;
                     }
-                    bool delivered = e.Kind == GameEventKind.DamageApplied
-                                  || (heroClass == CardClass.GRAVEKEEP && e.Kind == GameEventKind.StatsModified);
+                    bool delivered = delivery switch
+                    {
+                        HeroPowerDelivery.VerdantEmpower =>
+                            e.Kind == GameEventKind.StatsModified && e.Amount.GetValueOrDefault() > 0,
+                        HeroPowerDelivery.GravekeepSappingBolt =>
+                            e.Kind == GameEventKind.DamageApplied || e.Kind == GameEventKind.StatsModified,
+                        _ => e.Kind == GameEventKind.DamageApplied,
+                    };
                     if (delivered && !targets.Contains(target)) targets.Add(target);
                 }
 
@@ -173,6 +182,7 @@ namespace Kingdom.Session
                     HeroPowerDelivery.StonewardenSummon => holds.SummonEffect,
                     HeroPowerDelivery.TidecallerSummon => holds.SummonEffect,
                     HeroPowerDelivery.ClockwrightBlueprint => holds.ClockwrightBlueprint,
+                    HeroPowerDelivery.VerdantEmpower => holds.VerdantEmpower,
                     _ => holds.CastOnly,
                 };
                 if (hold <= 0f) return null;
@@ -189,7 +199,7 @@ namespace Kingdom.Session
         {
             switch (heroClass)
             {
-                case CardClass.VERDANT: delivery = HeroPowerDelivery.None; return true;
+                case CardClass.VERDANT: delivery = HeroPowerDelivery.VerdantEmpower; return true;
                 case CardClass.CLOCKWRIGHT: delivery = HeroPowerDelivery.ClockwrightBlueprint; return true;
                 case CardClass.EMBERWARD: delivery = HeroPowerDelivery.EmberwardSearingBolt; return true;
                 case CardClass.TEMPEST: delivery = HeroPowerDelivery.ForkedLightning; return true;
