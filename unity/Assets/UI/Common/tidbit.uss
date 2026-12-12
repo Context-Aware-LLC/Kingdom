@@ -14,6 +14,18 @@
     display: none;
 }
 
+.guide-spotlight-instruction {
+    position: absolute;
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--space-2);
+    background-color: rgb(16, 21, 29);
+    color: var(--ink-1);
+    font-size: var(--type-body);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
 /* Full-screen dim that centres the card. UI Toolkit has no z-index: the
    overlay covers the screen because it is the LAST child of the root, and moving
    it up the tree is what would put a screen on top of it.

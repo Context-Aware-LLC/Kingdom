@@ -30,13 +30,6 @@
             <ui:VisualElement name="class-tab-neutral" class="class-tab_art class-tab_art-neutral"/>
         </ui:VisualElement>
         <ui:VisualElement picking-mode="Ignore" class="col-query-toolbar">
-            <ui:Button name="query-toggle" class="col-button col-button--filters chrome-button chrome-button--primary">
-                <ui:Label text="FILTERS" picking-mode="Ignore" class="col-filter-ribbon__label"/>
-                <ui:VisualElement picking-mode="Ignore" class="col-filter-ribbon__chevron">
-                    <ui:VisualElement picking-mode="Ignore" class="col-filter-ribbon__chevron-arm col-filter-ribbon__chevron-arm--left"/>
-                    <ui:VisualElement picking-mode="Ignore" class="col-filter-ribbon__chevron-arm col-filter-ribbon__chevron-arm--right"/>
-                </ui:VisualElement>
-            </ui:Button>
             <ui:VisualElement picking-mode="Ignore" class="col-query-actions">
                 <ui:Button name="decks-button" text="Decks" class="col-button col-button--decks chrome-button chrome-button--secondary"/>
             </ui:VisualElement>
@@ -44,6 +37,7 @@
         <ui:Button name="back-button" text="Back" class="emb-back emb-back-button"/>
         <ui:VisualElement name="query-scrim" picking-mode="Ignore" class="col-query-scrim"/>
         <ui:VisualElement name="query-bar" picking-mode="Ignore" class="col-query chrome-panel chrome-panel--outer">
+            <ui:VisualElement picking-mode="Ignore" class="col-query__toggle-space"/>
             <ui:ScrollView name="query-scroll" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" touch-scroll-type="Clamped" class="col-query-scroll">
                 <ui:VisualElement class="col-query-row">
                     <ui:TextField name="query-search" placeholder-text="Search cards" hide-placeholder-on-focus="true" emoji-fallback-support="false" class="col-search chrome-input"/>
@@ -69,6 +63,14 @@
             </ui:ScrollView>
             <ui:VisualElement picking-mode="Ignore" class="emb-scroll-fade col-query__fade"/>
         </ui:VisualElement>
+        <!-- The Filters toggle stays above its own drawer and scrim so it can close both. -->
+        <ui:Button name="query-toggle" class="col-button col-button--filters chrome-button chrome-button--primary">
+            <ui:Label text="FILTERS" picking-mode="Ignore" class="col-filter-ribbon__label"/>
+            <ui:VisualElement picking-mode="Ignore" class="col-filter-ribbon__chevron">
+                <ui:VisualElement picking-mode="Ignore" class="col-filter-ribbon__chevron-arm col-filter-ribbon__chevron-arm--left"/>
+                <ui:VisualElement picking-mode="Ignore" class="col-filter-ribbon__chevron-arm col-filter-ribbon__chevron-arm--right"/>
+            </ui:VisualElement>
+        </ui:Button>
         <ui:VisualElement name="deck-drawer-scrim" class="deck-drawer-scrim"/>
         <ui:VisualElement name="deck-drawer" class="deck-drawer chrome-panel chrome-panel--outer">
             <ui:VisualElement class="deck-drawer__header">

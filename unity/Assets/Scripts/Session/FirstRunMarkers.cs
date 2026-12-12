@@ -72,9 +72,16 @@ namespace Kingdom.Session
         /// <c>CharacterCreateController</c>; the lesson is done once tidbit "store" is seen.</summary>
         public const string QuestLesson = "lesson:quests";
 
-        /// <summary>The player has gone to Collection from the guided menu, which lifts the guide for
-        /// good. Written by <c>MainMenuController</c> on the Collection tap.</summary>
+        /// <summary>Collection has loaded after the guided menu. Written by <c>CollectionController</c>
+        /// so an interrupted scene load can still recover the menu guide.</summary>
         public const string CollectionGuideDone = "guide:collection-done";
+
+        /// <summary>The player opened Filters during the guide. Once the Filters lesson is seen,
+        /// this keeps the Decks step pending across visits.</summary>
+        public const string CollectionDecksGuide = "guide:collection-decks";
+
+        /// <summary>The player opened the deck chooser during the Collection guide.</summary>
+        public const string CollectionDecksGuideDone = "guide:collection-decks-done";
 
         /// <summary>
         /// True while the main menu should hold the player to Collection: the guide was armed and has

@@ -722,8 +722,10 @@ namespace Kingdom.Presentation
         private void GuideTo(string target)
         {
             ReleaseGuide();
-            _guideTarget = target;
             if (target == null) return;
+            var button = target.Length == 0 ? null : _root.Q<Button>(target);
+            if (target.Length > 0 && (button == null || !button.enabledInHierarchy)) return;
+            _guideTarget = target;
 
             string live = GuideContainer(target);
             foreach (string name in GuideLockableElements)
@@ -736,14 +738,13 @@ namespace Kingdom.Presentation
             }
             _friends?.SetGuideLocked(true);
 
-            if (target.Length == 0) return;
-            var button = _root.Q<Button>(target);
             if (button == null) return;
             button.AddToClassList("mm-button--guide");
             // The rest of the screen dims around the destination, badge and all, and a ring
             // breathes around it with the button (Sam, 2026-11-06).
             _spotlight ??= new GuideSpotlight(_root);
-            _spotlight.Show(_root.Q<VisualElement>(live) ?? button);
+            _spotlight.Show(_root.Q<VisualElement>(live) ?? button,
+                target == CollectionButton ? "guide_tap_collection" : null);
             // USS does the easing (transition on .mm-button--guide); this only flips the bright class
             // each half period, the same pattern the vault's entrance uses. The schedule is owned by
             // the element, so a scene change drops it with the panel.
@@ -780,25 +781,6 @@ namespace Kingdom.Presentation
                 button?.RemoveFromClassList("mm-button--guide-bright");
             }
             _guideTarget = null;
-        }
-
-        /// <summary>The player went to Collection: the guide is done for good.</summary>
-        private void CompleteCollectionGuide()
-        {
-            if (_guideTarget != CollectionButton) return;
-            _guideTarget = null;
-            _guidePulse?.Pause();
-            _spotlight?.Hide();
-            try
-            {
-                FirstRunMarkers.Mark(FirstRunMarkers.CollectionGuideDone);
-            }
-            catch (Exception ex)
-            {
-                // Costs one more guided menu on the next arrival, never the trip to Collection.
-                Debug.LogWarning($"[MainMenu] could not record the collection guide as done " +
-                                 $"({ex.GetType().Name}: {ex.Message}).");
-            }
         }
 
         // ── The King of the Week (#421) ────────────────────────────────────────────────
@@ -1268,7 +1250,7 @@ namespace Kingdom.Presentation
         private void OnCollection()
         {
             if (_collectionTransitioning) return;
-            CompleteCollectionGuide();
+            if (_guideTarget == CollectionButton) ReleaseGuide();
             MatchDeckSelection.Cancel();
             CollectionController.ReturnScene = ScreenNav.MainMenu;
             CollectionController.PendingDeckId = "";
