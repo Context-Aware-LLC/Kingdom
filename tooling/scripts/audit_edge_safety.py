@@ -204,9 +204,6 @@ ELEMENT_INTERNAL = {
         'collection.uss), never the screen, and it carries picking-mode="Ignore". It lives in '
         'theme.uss because the ruling that creates it -- no visible scrollbars -- is game-wide, '
         'not because the element is screen chrome',
-    'col-button--filters':
-        'ribbon positioned against the collection toolbar, not the screen; '
-        'CollectionScreen.uxml parents it to .col-query-toolbar',
     'col-query-actions':
         'Decks and Back group positioned at right:0 inside .col-query-toolbar; the toolbar '
         'already spans left/right --edge-safe, so clearing this child again would double-inset it',

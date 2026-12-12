@@ -350,7 +350,7 @@
  * centred (`left: 50%; translate: -50% 0`) while the drawer came down across the full width. */
 .col-button--filters {
     position: absolute;
-    top: 0;
+    top: var(--touch-min);
     left: 0;
     width: 176px;
     height: 72px;
@@ -366,7 +366,13 @@
     justify-content: center;
 }
 .col-button--filters-on {
+    top: var(--space-4);
     -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+.col-query__toggle-space {
+    height: 72px;
+    flex-shrink: 0;
+    margin-bottom: var(--space-2);
 }
 .col-filter-ribbon__label {
     color: rgb(250, 230, 193);
@@ -410,8 +416,8 @@
 /* Query toolbar + left drawer
  * The toolbar is an overlay declared after the wall in UXML: it paints above the cards but owns no
  * flow height. Its own picking is ignored so the transparent span does not swallow wall gestures;
- * the three Button children remain pickable. The query drawer follows it and therefore paints above
- * both toolbar and wall while open.
+ * the Decks button remains pickable. The query drawer follows it and therefore paints above both
+ * toolbar and wall while open. The Filters toggle sits above the drawer so it stays pickable.
  *
  * `top` clears the class rail, which is IN FLOW above the wall as of 2026-08-31 — this overlay is
  * positioned against the screen ROOT, so at top:0 it painted over the rail's nine tabs and ate

@@ -25,6 +25,9 @@ namespace Kingdom.Presentation
     public sealed class GuideSpotlight
     {
         private const float RingPad = 5f;
+        private const float InstructionGap = 16f;
+        private const float InstructionInset = 64f;
+        private const float InstructionMaxWidth = 560f;
         private const float ShadeAlpha = 0.6f;
         private const float FadeSeconds = 0.35f;
         /// <summary>The same breath as the guided buttons (GuidePulseHalfMs on both screens).</summary>
@@ -35,9 +38,11 @@ namespace Kingdom.Presentation
         private readonly VisualElement _layer;
         private readonly VisualElement[] _shades = new VisualElement[4];
         private readonly VisualElement _ring;
+        private readonly Label _instruction;
         private VisualElement _target;
         private IVisualElementScheduledItem _follow;
         private Rect _placed;
+        private Vector2 _placedSize;
 
         public GuideSpotlight(VisualElement screenRoot)
         {
@@ -75,6 +80,10 @@ namespace Kingdom.Presentation
             _ring.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(EasingMode.EaseInOut) };
             _layer.Add(_ring);
 
+            _instruction = new Label { name = "guide-spotlight-instruction", pickingMode = PickingMode.Ignore };
+            _instruction.AddToClassList("guide-spotlight-instruction");
+            _layer.Add(_instruction);
+
             VisualElement tidbit = screenRoot?.Q<VisualElement>("tidbit-overlay");
             VisualElement host = tidbit?.parent ?? screenRoot;
             if (host == null) return;
@@ -90,12 +99,15 @@ namespace Kingdom.Presentation
             => _target != null && element != null && (element == _target || _target.Contains(element));
 
         /// <summary>Dim everything but <paramref name="target"/>. Null takes the dim down.</summary>
-        public void Show(VisualElement target)
+        public void Show(VisualElement target, string instructionKey = null)
         {
             Hide();
             if (target == null || _layer.parent == null) return;
             _target = target;
             _placed = default;
+            _placedSize = default;
+            _instruction.text = instructionKey == null ? "" : Loc.Get(instructionKey);
+            _instruction.style.display = instructionKey == null ? DisplayStyle.None : DisplayStyle.Flex;
             _layer.style.display = DisplayStyle.Flex;
             Place();
             _follow = _layer.schedule.Execute(Place).Every(16);
@@ -124,8 +136,10 @@ namespace Kingdom.Presentation
             float w = _layer.layout.width, h = _layer.layout.height;
             if (float.IsNaN(hole.x) || float.IsNaN(hole.y) || float.IsNaN(hole.width)
                 || float.IsNaN(hole.height) || float.IsNaN(w) || float.IsNaN(h)) return;
-            if (hole == _placed) return;
+            var size = new Vector2(w, h);
+            if (hole == _placed && size == _placedSize) return;
             _placed = hole;
+            _placedSize = size;
 
             float x0 = Mathf.Clamp(hole.xMin, 0f, w), x1 = Mathf.Clamp(hole.xMax, 0f, w);
             float y0 = Mathf.Clamp(hole.yMin, 0f, h), y1 = Mathf.Clamp(hole.yMax, 0f, h);
@@ -135,6 +149,14 @@ namespace Kingdom.Presentation
             Put(_shades[3], x1, y0, w - x1, y1 - y0);    // right
             Put(_ring, hole.xMin - RingPad, hole.yMin - RingPad,
                 hole.width + 2f * RingPad, hole.height + 2f * RingPad);
+
+            float inset = Mathf.Min(InstructionInset, w * 0.1f);
+            float width = Mathf.Min(InstructionMaxWidth, w - 2f * inset);
+            _instruction.style.left = Mathf.Clamp(hole.center.x - width / 2f, inset, w - inset - width);
+            _instruction.style.width = width;
+            bool below = hole.center.y < h / 2f;
+            _instruction.style.top = below ? new StyleLength(y1 + InstructionGap) : new StyleLength(StyleKeyword.Auto);
+            _instruction.style.bottom = below ? new StyleLength(StyleKeyword.Auto) : new StyleLength(h - y0 + InstructionGap);
         }
 
         private static void Put(VisualElement element, float x, float y, float width, float height)

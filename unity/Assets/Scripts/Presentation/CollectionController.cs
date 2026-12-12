@@ -315,28 +315,33 @@ namespace Kingdom.Presentation
         {
             if (_tidbit == null || _tidbit.IsShowing) return;
             if (EditingDeck) { _tidbit.Show(TidbitTrigger.DeckEditorArrival); return; }
-            // The collection's lesson, then the Filters lit, then the Decks button lit; while a
-            // button is lit the rest of the screen is dimmed and refuses input until it is tapped
-            // (Sam, 2026-11-05/06). Filters' tap opens the drawer and its lesson opens over it. A
-            // lesson already seen is skipped, and the lights come on only for one still to be read.
-            _tidbit.Show(TidbitTrigger.CollectionArrival, () =>
-            {
-                if (_tidbit == null || _queryToggleButton == null
-                    || FirstRunMarkers.Has(FirstRunMarkers.Tidbit("filters"))) return;
-                Light(_queryToggleButton);
-            });
+            if (FirstRunMarkers.CollectionGuidePending())
+                FirstRunMarkers.Mark(FirstRunMarkers.CollectionGuideDone);
+            _tidbit.Show(TidbitTrigger.CollectionArrival, ResumeCollectionGuide);
+        }
+
+        private void ResumeCollectionGuide()
+        {
+            if (_guideStep != GuideStep.None || NoRecord || _drawerOpen) return;
+            if (!FirstRunMarkers.Has(FirstRunMarkers.Tidbit("filters")))
+                Light(_queryDrawer == null ? GuideStep.None : GuideStep.OpenFilters);
+            else if (FirstRunMarkers.Has(FirstRunMarkers.CollectionDecksGuide)
+                && !FirstRunMarkers.Has(FirstRunMarkers.CollectionDecksGuideDone))
+                GuideAfterFilters();
         }
 
         /// <summary>The breath a guided button takes, as on the main menu; the same 1.1s.</summary>
         private const int GuidePulseHalfMs = 1100;
+        private enum GuideStep { None, OpenFilters, FiltersLesson, CloseFilters, Decks }
+        private GuideStep _guideStep;
         private Button _guided;
         private IVisualElementScheduledItem _guidePulse;
         /// <summary>The dim around the lit button (<see cref="GuideSpotlight"/>).</summary>
         private GuideSpotlight _spotlight;
 
         /// <summary>Refuses every pointer and wheel event outside the lit button while one is lit.
-        /// Caught on the way down, so nothing below the root sees it; the Back gesture is refused
-        /// in <see cref="HandleBack"/>. The spotlight's shades already catch taps; this also stops
+        /// Caught on the way down, so nothing below the root sees it. The Back gesture can close
+        /// the drawer or leave the guide. The spotlight's shades already catch taps; this also stops
         /// wheel, navigation and anything that reaches past them.</summary>
         private void WireLessonGate()
         {
@@ -358,19 +363,21 @@ namespace Kingdom.Presentation
             evt.StopImmediatePropagation();
         }
 
-        /// <summary>The lit button was tapped. For Filters its own handler has just opened the
-        /// drawer, so the lesson opens over it and the Decks button is lit after.</summary>
-        private void OnGuidedTapped(ClickEvent _)
+        private void GuideAfterFilters()
         {
-            bool filters = _guided == _queryToggleButton;
-            Light(null);
-            if (filters)
-                _tidbit?.Show(TidbitTrigger.FiltersHighlighted, () => Light(_decksButton));
+            if (_queryDrawerOpen)
+            {
+                Light(GuideStep.CloseFilters);
+                return;
+            }
+
+            // The drawer's slide can finish after the scrim has stopped picking. Check both
+            // input conditions before asking the player to tap behind it.
+            Light((_queryScrim == null || _queryScrim.pickingMode == PickingMode.Ignore)
+                && !NoRecord && !_drawerOpen && _drawer != null ? GuideStep.Decks : GuideStep.None);
         }
 
-        /// <summary>Pulse <paramref name="button"/>, dim the rest of the screen and ring it, until
-        /// it is tapped or another is lit; null puts the light out.</summary>
-        private void Light(Button button)
+        private void Light(GuideStep step)
         {
             _guidePulse?.Pause();
             _guidePulse = null;
@@ -379,14 +386,21 @@ namespace Kingdom.Presentation
             {
                 _guided.RemoveFromClassList("col-guide");
                 _guided.RemoveFromClassList("col-guide--bright");
-                _guided.UnregisterCallback<ClickEvent>(OnGuidedTapped);
             }
+            (Button button, string instruction) = step switch
+            {
+                GuideStep.OpenFilters => (_queryToggleButton, "guide_tap_filters"),
+                GuideStep.CloseFilters => (_queryToggleButton, "guide_close_filters"),
+                GuideStep.Decks => (_decksButton, "guide_tap_decks"),
+                _ => (null, null),
+            };
+            if (button != null && (!button.enabledInHierarchy || button.panel == null)) button = null;
+            _guideStep = button == null && step != GuideStep.FiltersLesson ? GuideStep.None : step;
             _guided = button;
             if (button == null) return;
             button.AddToClassList("col-guide");
-            button.RegisterCallback<ClickEvent>(OnGuidedTapped);
             _spotlight ??= new GuideSpotlight(_root);
-            _spotlight.Show(button);
+            _spotlight.Show(button, instruction);
             _guidePulse = button.schedule
                 .Execute(() =>
                 {
@@ -671,7 +685,7 @@ namespace Kingdom.Presentation
             // Got it button, so the old one must stop answering it.
             _tidbit?.Cancel();
             _tidbit = null;
-            Light(null);
+            Light(GuideStep.None);
             _spotlight = null; // it lives in this tree; OnEnable may build another
             CancelDeckHold();
             HideDeckCardPreview();
@@ -835,8 +849,7 @@ namespace Kingdom.Presentation
         private void OpenDeckDrawer()
         {
             // The deck builder never opens without a record: every copy limit it draws would be a
-            // guess. The Decks button stays enabled on purpose — the first-run guide can light it,
-            // and a disabled lit button takes no tap, which would hold the spotlight forever.
+            // guess. The guide waits for a record as well so the Retry control stays reachable.
             if (NoRecord) return;
             if (_drawer == null)
             {
@@ -852,6 +865,11 @@ namespace Kingdom.Presentation
             {
                 RebuildDeckChooser();
                 ShowDrawerPane(editor: false);
+            }
+            if (_guideStep == GuideStep.Decks)
+            {
+                Light(GuideStep.None);
+                FirstRunMarkers.Mark(FirstRunMarkers.CollectionDecksGuideDone);
             }
         }
 
@@ -1359,7 +1377,7 @@ namespace Kingdom.Presentation
             {
                 string accessToken = await AuthGateway.TokenForConnectAsync();
                 if (this == null || !isActiveAndEnabled || ct.IsCancellationRequested) return;
-                await RefreshCraftCollection(accessToken, ct);
+                if (await RefreshCraftCollection(accessToken, ct)) ResumeCollectionGuide();
             }
             catch (Exception ex)
             {
@@ -1612,7 +1630,7 @@ namespace Kingdom.Presentation
 
         private void HandleBack()
         {
-            if (GuideHolds) return;
+            if (_guideStep == GuideStep.FiltersLesson) return;
             if (_queryDrawerOpen)
             {
                 SetQueryDrawerOpen(false);
@@ -1645,6 +1663,15 @@ namespace Kingdom.Presentation
             if (_queryScrim != null)
                 _queryScrim.pickingMode = open ? PickingMode.Position : PickingMode.Ignore;
             _queryToggleButton?.EnableInClassList("col-button--filters-on", open);
+
+            if (open && _guideStep == GuideStep.OpenFilters)
+            {
+                Light(GuideStep.FiltersLesson);
+                FirstRunMarkers.Mark(FirstRunMarkers.CollectionDecksGuide);
+                _tidbit.Show(TidbitTrigger.FiltersHighlighted, GuideAfterFilters);
+            }
+            else if (!open && _guideStep == GuideStep.CloseFilters)
+                GuideAfterFilters();
         }
 
         private void Exit() => SaveDeckThen(() => ScreenNav.Go(ReturnScene));

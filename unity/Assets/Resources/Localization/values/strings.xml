@@ -701,6 +701,10 @@
     <!-- Collection, Filters lit. Blank until written (Sam, 2026-11-05). -->
     <string name="tidbit_filters_title">Filters</string>
     <string name="tidbit_filters_body"></string>
+    <string name="guide_tap_collection">Tap Collection to explore your cards.</string>
+    <string name="guide_tap_filters">Tap Filters to explore your filtering options.</string>
+    <string name="guide_close_filters">Close Filters to continue.</string>
+    <string name="guide_tap_decks">Tap Decks to view your decks.</string>
     <!-- First-run tip card. Instruction first, joke second; keep the line breaks (\n). Lighthearted tone. Title. Deck builder arrival. The last line is a sing-song pun; adapt freely. -->
     <string name="tidbit_deck_editor_title">Build a Deck</string>
     <!-- First-run tip card. Instruction first, joke second; keep the line breaks (\n). Lighthearted tone. Body. Deck builder arrival. The last line is a sing-song pun; adapt freely. -->
