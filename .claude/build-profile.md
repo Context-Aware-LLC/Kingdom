@@ -29,6 +29,11 @@ only when asked or cache corruption is evidenced. Timeout 60 min (`-TimeoutMinut
 A Play bundle plus a phone install means both deliverables: the AAB, and an APK set or universal
 APK generated from it with bundletool (`Phone/Play/`).
 
+Google Play releases go to the `production` track for `com.contextaware.kobi`. Use the global
+build skill's `play-publish.py` with the Google Play Developer API. Read the listing languages
+with the tool's `skeleton` command, validate the edit with `upload --dry-run`, then commit the
+release and read the production track back from Play.
+
 ## Preconditions
 
 - **Build in the shared headless Editor `C:\claude-editor`**, never Sam's open Editor. Read

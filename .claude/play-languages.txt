@@ -1,4 +1,4 @@
-# read 2026-12-05 from the Play listing of com.contextaware.kobi by play-publish.py skeleton
+# read 2026-12-11 from the Play listing of com.contextaware.kobi by play-publish.py skeleton
 en-US
 ar
 cs-CZ
