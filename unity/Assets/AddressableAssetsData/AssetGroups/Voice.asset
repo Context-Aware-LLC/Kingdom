@@ -95,6 +95,31 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 15d9e00f2d784d9c98bf13460bac4f3e
+    m_Address: vo/vo_herald_guide_tap_vault
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 21488c12c0f1435583681c911558f229
+    m_Address: vo/vo_herald_guide_tap_filters
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5ddf3fdda44749518616704c7c8d7602
+    m_Address: vo/vo_herald_guide_tap_decks
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 719a7dd3183448cab256944944c71920
+    m_Address: vo/vo_herald_guide_tap_collection
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 96719d283da14fb4b3d4c37efa130a40
+    m_Address: vo/vo_herald_guide_close_filters
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a29dc9e104c24ee39bd5213845ab8d97
     m_Address: vo/vo_herald_tidbit_grant
     m_ReadOnly: 0

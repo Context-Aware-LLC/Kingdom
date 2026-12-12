@@ -568,7 +568,7 @@ namespace Kingdom.Presentation
         private void RevealMenu()
         {
             // Before the menu is shown, so a guided player never sees a frame of live buttons.
-            if (!_leavingForFirstRun) ApplyGuide();
+            bool returningFromPacks = !_leavingForFirstRun && ApplyGuide();
 
             _root.RemoveFromClassList("mm-root--hidden");
             // Let the revealed tree paint once at its entrance pose before transitioning the
@@ -593,7 +593,7 @@ namespace Kingdom.Presentation
 
             // Back from the starter packs: the menu's lesson, then the Collection guide
             // (Sam, 2026-11-05).
-            if (_guideTarget == CollectionButton)
+            if (returningFromPacks)
             {
                 PlayReturnFromPacks();
                 _ = AnnounceKingAsync(firstLook: true);
@@ -627,7 +627,6 @@ namespace Kingdom.Presentation
         /// </summary>
         private void PlayReturnFromPacks()
         {
-            GuideTo("");
             _tidbit.Show(TidbitTrigger.MainMenuArrival, () => GuideTo(CollectionButton));
         }
 
@@ -694,7 +693,7 @@ namespace Kingdom.Presentation
         /// that bind can switch the account they are scoped to. They are on disk, so a player who
         /// quits on the guided menu comes back to it.</para>
         /// </summary>
-        private void ApplyGuide()
+        private bool ApplyGuide()
         {
             string target = null;
             try
@@ -714,7 +713,11 @@ namespace Kingdom.Presentation
                 target = null;
             }
 
-            GuideTo(target);
+            // The menu lesson has the floor until its dismissal exposes and voices Collection.
+            bool returningFromPacks = target == CollectionButton
+                && _root.Q<Button>(CollectionButton)?.enabledInHierarchy == true;
+            GuideTo(returningFromPacks ? "" : target);
+            return returningFromPacks;
         }
 
         /// <summary>Lock every destination but <paramref name="target"/> and pulse it. Null frees the
@@ -743,8 +746,13 @@ namespace Kingdom.Presentation
             // The rest of the screen dims around the destination, badge and all, and a ring
             // breathes around it with the button (Sam, 2026-11-06).
             _spotlight ??= new GuideSpotlight(_root);
-            _spotlight.Show(_root.Q<VisualElement>(live) ?? button,
-                target == CollectionButton ? "guide_tap_collection" : null);
+            string instruction = target switch
+            {
+                VaultButton => "guide_tap_vault",
+                CollectionButton => "guide_tap_collection",
+                _ => null,
+            };
+            _spotlight.Show(_root.Q<VisualElement>(live) ?? button, instruction);
             // USS does the easing (transition on .mm-button--guide); this only flips the bright class
             // each half period, the same pattern the vault's entrance uses. The schedule is owned by
             // the element, so a scene change drops it with the panel.

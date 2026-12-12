@@ -404,10 +404,11 @@
     <string name="tidbit_collection_body">Todas las cartas que tienes están aquí. También las que desearías tener.\n\nToca una vez para ver las opciones de fabricación: Forjar una copia nueva o Fundir una sobrante en fragmentos.\n\nLas cartas vienen en 4 rarezas: \nComún - Rosa, Rara - Azul, Épica - Morado, Legendaria - Rojo.\n\nEl botón Mazos te muestra justo lo que dice. No le des tantas vueltas.</string>
     <string name="tidbit_filters_title">Filtros</string>
     <string name="tidbit_filters_body">Usa estos botones para encontrar cartas específicas rápidamente.</string>
-    <string name="guide_tap_collection">Toca Colección para explorar tus cartas.</string>
-    <string name="guide_tap_filters">Toca Filtros para explorar las opciones de filtrado.</string>
-    <string name="guide_close_filters">Cierra Filtros para continuar.</string>
-    <string name="guide_tap_decks">Toca Mazos para ver tus mazos.</string>
+    <string name="guide_tap_vault">Toca la Bóveda de cartas. Tus sobres iniciales están adentro.</string>
+    <string name="guide_tap_collection">Toca el botón iluminado de Colección. Tus cartas te esperan.</string>
+    <string name="guide_tap_filters">Toca el botón iluminado de Filtros para acotar tu búsqueda.</string>
+    <string name="guide_close_filters">Toca el botón iluminado de Filtros para cerrar el panel.</string>
+    <string name="guide_tap_decks">Toca el botón iluminado de Mazos para editar tus mazos.</string>
     <string name="tidbit_deck_editor_title">Arma un mazo</string>
     <string name="tidbit_deck_editor_body">Toca una carta para agregarla. Toca una fila para quitarla.\n\nUn mazo tiene 30 cartas, máximo dos copias y solo una de cada Legendaria.\n\nCanta una cancioncita pegajosa para recordarlo.\n\nToca y suma, toca y resta. Zapatea: tap, tap, ¡fiesta!</string>
     <string name="tidbit_vault_title">La Bóveda de cartas</string>

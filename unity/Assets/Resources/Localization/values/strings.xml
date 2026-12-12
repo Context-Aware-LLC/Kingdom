@@ -701,10 +701,11 @@
     <!-- First-run tip card shown when the Filters panel opens in Collection. -->
     <string name="tidbit_filters_title">Filters</string>
     <string name="tidbit_filters_body">Use these buttons to find specific cards fast.</string>
-    <string name="guide_tap_collection">Tap Collection to explore your cards.</string>
-    <string name="guide_tap_filters">Tap Filters to explore your filtering options.</string>
-    <string name="guide_close_filters">Close Filters to continue.</string>
-    <string name="guide_tap_decks">Tap Decks to view your decks.</string>
+    <string name="guide_tap_vault">Tap the Card Vault. Your starter packs are inside.</string>
+    <string name="guide_tap_collection">Tap the glowing Collection button. Your cards await.</string>
+    <string name="guide_tap_filters">Tap the glowing Filters button to narrow your search.</string>
+    <string name="guide_close_filters">Tap the glowing Filters button to close it.</string>
+    <string name="guide_tap_decks">Tap the glowing Decks button to edit your decks.</string>
     <!-- First-run tip card. Instruction first, joke second; keep the line breaks (\n). Lighthearted tone. Title. Deck builder arrival. The last line is a sing-song pun; adapt freely. -->
     <string name="tidbit_deck_editor_title">Build a Deck</string>
     <!-- First-run tip card. Instruction first, joke second; keep the line breaks (\n). Lighthearted tone. Body. Deck builder arrival. The last line is a sing-song pun; adapt freely. -->

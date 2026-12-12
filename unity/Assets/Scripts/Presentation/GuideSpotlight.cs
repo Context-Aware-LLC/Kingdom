@@ -46,6 +46,8 @@ namespace Kingdom.Presentation
         private readonly Label _instruction;
         private VisualElement _target;
         private IVisualElementScheduledItem _follow;
+        private IVisualElementScheduledItem _reveal;
+        private NarratorVoice _voice;
         private Rect _placed;
         private Vector2 _placedSize;
         private float _pulseFrom;
@@ -115,15 +117,29 @@ namespace Kingdom.Presentation
             _instruction.style.display = instructionKey == null ? DisplayStyle.None : DisplayStyle.Flex;
             _layer.style.display = DisplayStyle.Flex;
             Place();
+            if (_target == null) return;
             _follow = _layer.schedule.Execute(Place).Every(16);
             // A frame later, so the fade runs from the displayed state rather than from none.
-            _layer.schedule.Execute(() => { if (_target != null) _layer.style.opacity = 1f; });
+            _reveal = _layer.schedule.Execute(() =>
+            {
+                _reveal = null;
+                if (_target == null) return;
+                _layer.style.opacity = 1f;
+                if (instructionKey == null || !Application.isPlaying) return;
+                // The caption key is also the suffix of its clip's Voice address.
+                _voice = NarratorVoice.Create();
+                _voice.Play("vo/vo_herald_" + instructionKey, closeWhenDone: true);
+            });
         }
 
         public void Hide()
         {
             _follow?.Pause();
             _follow = null;
+            _reveal?.Pause();
+            _reveal = null;
+            if (_voice != null) _voice.Close();
+            _voice = null;
             _target = null;
             _layer.style.opacity = 0f;
             _layer.style.display = DisplayStyle.None;
