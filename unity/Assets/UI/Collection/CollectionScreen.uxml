@@ -64,7 +64,7 @@
             <ui:VisualElement picking-mode="Ignore" class="emb-scroll-fade col-query__fade"/>
         </ui:VisualElement>
         <!-- The Filters toggle stays above its own drawer and scrim so it can close both. -->
-        <ui:Button name="query-toggle" class="col-button col-button--filters chrome-button chrome-button--primary">
+        <ui:Button name="query-toggle" class="col-button col-button--filters chrome-button chrome-button--primary emb-edge">
             <ui:Label text="FILTERS" picking-mode="Ignore" class="col-filter-ribbon__label"/>
             <ui:VisualElement picking-mode="Ignore" class="col-filter-ribbon__chevron">
                 <ui:VisualElement picking-mode="Ignore" class="col-filter-ribbon__chevron-arm col-filter-ribbon__chevron-arm--left"/>
