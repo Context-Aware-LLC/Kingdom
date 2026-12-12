@@ -395,7 +395,7 @@
     <string name="tidbit_characters_title">Zwei Klassen, ein Charakter</string>
     <string name="tidbit_characters_body">Heutzutage braucht jeder einen Nebenjob.\n\nDie erste Wahl bestimmt deine Heldenkraft.\nDie zweite erweitert den Kartenpool, aus dem du baust.\n\nZwei Persönlichkeiten reichen meist nicht, um König zu werden, aber man weiß ja nie...</string>
     <string name="tidbit_filters_title">Filter</string>
-    <string name="tidbit_filters_body"></string>
+    <string name="tidbit_filters_body">Mit diesen Schaltflächen findest du schnell bestimmte Karten.</string>
     <string name="guide_tap_collection">Tippe auf Sammlung, um deine Karten zu entdecken.</string>
     <string name="guide_tap_filters">Tippe auf Filter, um die Filteroptionen zu entdecken.</string>
     <string name="guide_close_filters">Schließe die Filter, um fortzufahren.</string>
