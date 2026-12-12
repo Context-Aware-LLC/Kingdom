@@ -6,7 +6,7 @@ namespace Kingdom.Presentation
 {
     /// <summary>
     /// The first-run guide's dim (Sam, 2026-11-06): the whole screen darkened except the one
-    /// element a new player is being led to, with a gold ring around it that breathes with the
+    /// element a new player is being led to, with a gold halo that spreads and brightens with the
     /// guided button's own pulse. Used by the main menu (vault, then Collection) and the
     /// Collection (Filters, then Decks).
     ///
@@ -24,7 +24,12 @@ namespace Kingdom.Presentation
     /// </summary>
     public sealed class GuideSpotlight
     {
-        private const float RingPad = 5f;
+        private const float GlowRadius = 12f;
+        private const float GlowReachDim = 24f;
+        private const float GlowReachBright = 72f;
+        private const int CornerSteps = 8;
+        private const int ContourVertices = 4 * (CornerSteps + 1);
+        private const int GlowContours = 6;
         private const float InstructionGap = 16f;
         private const float InstructionInset = 64f;
         private const float InstructionMaxWidth = 560f;
@@ -32,17 +37,20 @@ namespace Kingdom.Presentation
         private const float FadeSeconds = 0.35f;
         /// <summary>The same breath as the guided buttons (GuidePulseHalfMs on both screens).</summary>
         private const float BreathSeconds = 1.1f;
-        private static readonly Color RingDim = new Color(232f / 255f, 196f / 255f, 104f / 255f, 0.5f);
-        private static readonly Color RingBright = new Color(1f, 222f / 255f, 132f / 255f, 1f);
+        private static readonly Color RimGold = new Color(1f, 0.88f, 0.55f);
+        private static readonly Color GlowGold = new Color(1f, 0.63f, 0.16f);
 
         private readonly VisualElement _layer;
         private readonly VisualElement[] _shades = new VisualElement[4];
-        private readonly VisualElement _ring;
+        private readonly VisualElement _glow;
         private readonly Label _instruction;
         private VisualElement _target;
         private IVisualElementScheduledItem _follow;
         private Rect _placed;
         private Vector2 _placedSize;
+        private float _pulseFrom;
+        private float _pulseTo;
+        private float _pulseStarted;
 
         public GuideSpotlight(VisualElement screenRoot)
         {
@@ -68,17 +76,14 @@ namespace Kingdom.Presentation
                 _layer.Add(shade);
             }
 
-            _ring = new VisualElement { name = "guide-spotlight-ring", pickingMode = PickingMode.Ignore };
-            _ring.style.position = Position.Absolute;
-            SetRingBorder(3f, 12f, RingDim);
-            _ring.style.transitionProperty = new List<StylePropertyName>
-            {
-                new StylePropertyName("border-top-color"), new StylePropertyName("border-right-color"),
-                new StylePropertyName("border-bottom-color"), new StylePropertyName("border-left-color"),
-            };
-            _ring.style.transitionDuration = new List<TimeValue> { new TimeValue(BreathSeconds, TimeUnit.Second) };
-            _ring.style.transitionTimingFunction = new List<EasingFunction> { new EasingFunction(EasingMode.EaseInOut) };
-            _layer.Add(_ring);
+            _glow = new VisualElement { name = "guide-spotlight-glow", pickingMode = PickingMode.Ignore };
+            _glow.style.position = Position.Absolute;
+            _glow.style.left = 0;
+            _glow.style.top = 0;
+            _glow.style.right = 0;
+            _glow.style.bottom = 0;
+            _glow.generateVisualContent += DrawGlow;
+            _layer.Add(_glow);
 
             _instruction = new Label { name = "guide-spotlight-instruction", pickingMode = PickingMode.Ignore };
             _instruction.AddToClassList("guide-spotlight-instruction");
@@ -122,11 +127,17 @@ namespace Kingdom.Presentation
             _target = null;
             _layer.style.opacity = 0f;
             _layer.style.display = DisplayStyle.None;
-            SetBright(false);
+            _pulseFrom = _pulseTo = 0f;
         }
 
-        /// <summary>The ring's half of the breath; the host flips it with its button's pulse.</summary>
-        public void SetBright(bool bright) => SetRingColor(bright ? RingBright : RingDim);
+        /// <summary>The host flips the halo in time with its button's pulse.</summary>
+        public void SetBright(bool bright)
+        {
+            float now = Time.realtimeSinceStartup;
+            _pulseFrom = PulseAt(now);
+            _pulseTo = bright ? 1f : 0f;
+            _pulseStarted = now;
+        }
 
         private void Place()
         {
@@ -136,6 +147,7 @@ namespace Kingdom.Presentation
             float w = _layer.layout.width, h = _layer.layout.height;
             if (float.IsNaN(hole.x) || float.IsNaN(hole.y) || float.IsNaN(hole.width)
                 || float.IsNaN(hole.height) || float.IsNaN(w) || float.IsNaN(h)) return;
+            _glow.MarkDirtyRepaint();
             var size = new Vector2(w, h);
             if (hole == _placed && size == _placedSize) return;
             _placed = hole;
@@ -147,9 +159,6 @@ namespace Kingdom.Presentation
             Put(_shades[1], 0f, y1, w, h - y1);          // below
             Put(_shades[2], 0f, y0, x0, y1 - y0);        // left
             Put(_shades[3], x1, y0, w - x1, y1 - y0);    // right
-            Put(_ring, hole.xMin - RingPad, hole.yMin - RingPad,
-                hole.width + 2f * RingPad, hole.height + 2f * RingPad);
-
             float inset = Mathf.Min(InstructionInset, w * 0.1f);
             float width = Mathf.Min(InstructionMaxWidth, w - 2f * inset);
             _instruction.style.left = Mathf.Clamp(hole.center.x - width / 2f, inset, w - inset - width);
@@ -167,25 +176,62 @@ namespace Kingdom.Presentation
             element.style.height = Mathf.Max(0f, height);
         }
 
-        private void SetRingBorder(float width, float radius, Color color)
+        private float PulseAt(float now)
+            => Mathf.SmoothStep(_pulseFrom, _pulseTo, (now - _pulseStarted) / BreathSeconds);
+
+        private void DrawGlow(MeshGenerationContext context)
         {
-            _ring.style.borderTopWidth = width;
-            _ring.style.borderRightWidth = width;
-            _ring.style.borderBottomWidth = width;
-            _ring.style.borderLeftWidth = width;
-            _ring.style.borderTopLeftRadius = radius;
-            _ring.style.borderTopRightRadius = radius;
-            _ring.style.borderBottomLeftRadius = radius;
-            _ring.style.borderBottomRightRadius = radius;
-            SetRingColor(color);
+            Rect hole = _placed;
+            if (hole.width <= 0f || hole.height <= 0f) return;
+
+            float pulse = PulseAt(Time.realtimeSinceStartup);
+            float reach = Mathf.Lerp(GlowReachDim, GlowReachBright, pulse);
+            float radius = Mathf.Min(GlowRadius, Mathf.Min(hole.width, hole.height) * 0.25f);
+            MeshWriteData mesh = context.Allocate(GlowContours * ContourVertices, (GlowContours - 1) * ContourVertices * 6);
+
+            // A bright rim beside the button, with warm light that falls to zero over the dim.
+            WriteContour(mesh, hole, radius, 0f, RimGold, Mathf.Lerp(0.16f, 0.35f, pulse));
+            WriteContour(mesh, hole, radius, 4f, RimGold, Mathf.Lerp(0.76f, 1f, pulse));
+            WriteContour(mesh, hole, radius, 8f, GlowGold, Mathf.Lerp(0.40f, 0.76f, pulse));
+            WriteContour(mesh, hole, radius, reach * 0.45f, GlowGold, Mathf.Lerp(0.20f, 0.42f, pulse));
+            WriteContour(mesh, hole, radius, reach * 0.72f, GlowGold, Mathf.Lerp(0.05f, 0.14f, pulse));
+            WriteContour(mesh, hole, radius, reach, GlowGold, 0f);
+
+            for (int contour = 0; contour < GlowContours - 1; contour++)
+            {
+                int inner = contour * ContourVertices;
+                int outer = inner + ContourVertices;
+                for (int point = 0; point < ContourVertices; point++)
+                {
+                    int next = (point + 1) % ContourVertices;
+                    mesh.SetNextIndex((ushort)(inner + point));
+                    mesh.SetNextIndex((ushort)(outer + point));
+                    mesh.SetNextIndex((ushort)(outer + next));
+                    mesh.SetNextIndex((ushort)(inner + point));
+                    mesh.SetNextIndex((ushort)(outer + next));
+                    mesh.SetNextIndex((ushort)(inner + next));
+                }
+            }
         }
 
-        private void SetRingColor(Color color)
+        private static void WriteContour(MeshWriteData mesh, Rect hole, float radius, float outset, Color tint, float alpha)
         {
-            _ring.style.borderTopColor = color;
-            _ring.style.borderRightColor = color;
-            _ring.style.borderBottomColor = color;
-            _ring.style.borderLeftColor = color;
+            tint.a = alpha;
+            for (int corner = 0; corner < 4; corner++)
+            {
+                float x = corner < 2 ? hole.xMax - radius : hole.xMin + radius;
+                float y = corner == 1 || corner == 2 ? hole.yMax - radius : hole.yMin + radius;
+                for (int step = 0; step <= CornerSteps; step++)
+                {
+                    float angle = (corner - 1 + (float)step / CornerSteps) * Mathf.PI * 0.5f;
+                    mesh.SetNextVertex(new Vertex
+                    {
+                        position = new Vector3(x + Mathf.Cos(angle) * (radius + outset),
+                            y + Mathf.Sin(angle) * (radius + outset), Vertex.nearZ),
+                        tint = tint,
+                    });
+                }
+            }
         }
     }
 }
