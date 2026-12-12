@@ -45,6 +45,7 @@ namespace Kingdom.Editor
                 RunCheck("DeviceLayoutVerify",   DeviceLayoutVerify.Check),
                 RunCheck("InputGestureVerify",   InputGestureVerify.Run),
                 RunCheck("CollectionDeckDragVerify", CollectionDeckDragVerify.Run),
+                RunCheck("CollectionGuideVerify", CollectionGuideVerify.Run),
                 RunCheck("ShopPackDetailVerify", ShopPackDetailVerify.Run),
                 RunCheck("CardRevealVerify",     CardRevealVerify.Run),
                 RunCheck("CardMaterialBinderVerify", CardMaterialBinderVerify.Run),
