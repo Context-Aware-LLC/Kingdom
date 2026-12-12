@@ -384,6 +384,10 @@
     <string name="signin_error_not_configured">Esta versión no tiene configurado un servicio de inicio de sesión.</string>
     <string name="signin_error_no_account">No tenemos ninguna cuenta con ese correo. Revisa cómo lo escribiste o vuelve y elige \"Es mi primera vez\".</string>
     <string name="signin_sign_in_button">Entrar</string>
+    <string name="tutorial_offer_title">Una introducción real</string>
+    <string name="tutorial_offer_body">¿Te gustaría un recorrido guiado por el Reino?</string>
+    <string name="tutorial_offer_start">Iniciar tutorial</string>
+    <string name="tutorial_offer_skip">Solo jugar</string>
     <string name="tidbit_menu_title">El Reino, todo tuyo para explorar.\n</string>
     <string name="tidbit_menu_body">\nCumple misiones, contempla tu colección o lánzate a la gloriosa batalla\n\nEstos son los placeres por excelencia de la vida en el Reino.</string>
     <string name="tidbit_grant_title">Una dádiva real</string>

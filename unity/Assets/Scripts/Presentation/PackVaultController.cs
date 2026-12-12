@@ -428,7 +428,7 @@ namespace Kingdom.Presentation
             // The last starter pack is open: the gift is over, and first run carries on at the main
             // menu (Sam, 2026-11-04). Checked against the balance being drawn, so it fires on the
             // render after the player dismisses that pack's reveal, never under it.
-            if (_openedStarterPack && Held(StarterPackId) <= 0)
+            if (_openedStarterPack && Held(StarterPackId) <= 0 && !FirstRunMarkers.Has(FirstRunMarkers.TutorialSkipped))
             {
                 FinishGift();
                 return;

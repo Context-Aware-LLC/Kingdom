@@ -662,6 +662,10 @@
     <string name="signin_error_no_account">We have no account for that email. Check the spelling, or go back and choose \"I am new here\".</string>
     <!-- Primary button on password/code steps. -->
     <string name="signin_sign_in_button">Sign in</string>
+    <string name="tutorial_offer_title">A Royal Introduction</string>
+    <string name="tutorial_offer_body">Would you like a guided tour of the Kingdom?</string>
+    <string name="tutorial_offer_start">Start Tutorial</string>
+    <string name="tutorial_offer_skip">Just Play</string>
     <!-- First-run tip card. Instruction first, joke second; keep the line breaks (\n). Lighthearted tone. Title. Main menu arrival. Title has a trailing newline and the body a leading one in source; the odd comma in the title is in the source. -->
     <string name="tidbit_menu_title">The Kingdom, is yours to explore.\n</string>
     <!-- First-run tip card. Instruction first, joke second; keep the line breaks (\n). Lighthearted tone. Body. Main menu arrival. Title has a trailing newline and the body a leading one in source; the odd comma in the title is in the source. -->

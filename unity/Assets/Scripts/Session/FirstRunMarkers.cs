@@ -17,10 +17,9 @@ namespace Kingdom.Session
     /// starter gift is granted and fully opened) and deliberately NOT what the gift routes on: it
     /// only says the gift is over, never which pack is next.</para>
     ///
-    /// <para><b>It never decides whether a player gets something, only whether they get a cutscene.</b>
-    /// The menu's guide to the vault is the ledger balance; this file picks the vault's <i>mode</i>
-    /// once you are there. Gating the guide on a marker would strand four packs behind a beat that
-    /// had already played — see <c>MainMenuController.BeginFirstRun</c> and §"Slice 2" of the spec.</para>
+    /// <para>The ledger owns starter supplies. These markers remember the tutorial choice and
+    /// presentation progress. For players taking the tutorial, the ledger's remaining starter packs
+    /// still drive the vault guide, even after the gift presentation has played.</para>
     ///
     /// <para><b>Nothing is cached.</b> The file is two lines and is read at most twice in a session,
     /// while a cache would have to be invalidated on every <see cref="DeviceAccounts.SwitchTo"/> the
@@ -34,6 +33,9 @@ namespace Kingdom.Session
     /// </summary>
     public static class FirstRunMarkers
     {
+        public const string TutorialStarted = "tutorial:started";
+        public const string TutorialSkipped = "tutorial:skipped";
+
         /// <summary>
         /// The gift has been seen. Written on the first pack a player OPENS, never on arrival at the
         /// vault — a player who force-quits the instant the scene loads has not had their gift yet.
@@ -91,7 +93,8 @@ namespace Kingdom.Session
         public static bool CollectionGuidePending()
         {
             List<string> markers = Load();
-            return markers.Contains(CollectionGuide) && !markers.Contains(CollectionGuideDone);
+            return !markers.Contains(TutorialSkipped) && markers.Contains(CollectionGuide)
+                && !markers.Contains(CollectionGuideDone);
         }
 
         /// <summary>

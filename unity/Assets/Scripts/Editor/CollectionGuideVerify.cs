@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using Kingdom.Core.Collection;
+using Kingdom.Net.Client.Collection;
+using Kingdom.Net.Client.Shop;
 using Kingdom.Presentation;
 using Kingdom.Session;
 using UnityEditor;
@@ -25,6 +28,13 @@ namespace Kingdom.Editor
             {
                 foreach (bool touch in new[] { false, true })
                 {
+                    foreach (bool start in new[] { false, true })
+                    {
+                        var choiceAccount = new PlayerAccount(scratch, $"choice-{touch}-{start}");
+                        local.SetValue(null, choiceAccount);
+                        VerifyTutorialChoice(choiceAccount, touch, start);
+                    }
+
                     var account = new PlayerAccount(scratch, touch ? "touch" : "mouse");
                     local.SetValue(null, account);
                     FirstRunMarkers.Mark(FirstRunMarkers.CollectionGuide);
@@ -47,6 +57,49 @@ namespace Kingdom.Editor
                 local.SetValue(null, original);
                 if (Directory.Exists(scratch)) Directory.Delete(scratch, recursive: true);
             }
+        }
+
+        private static void VerifyTutorialChoice(PlayerAccount account, bool touch, bool start)
+        {
+            using var menu = new Screen("MainMenu/MainMenuScreen", typeof(MainMenuController));
+            menu.Root.Q("root").RemoveFromClassList("mm-root--hidden");
+            menu.Root.Q("root").RemoveFromClassList("mm-root--entering");
+            var lesson = new FirstRunTidbit(menu.Root);
+            Set(menu.Controller, "_tidbit", lesson);
+            var snapshot = CollectionSnapshot.SyncedUnchanged(new WalletSnapshot(70, 0, 100),
+                new Dictionary<string, long> { [OnboardingGrant.StarterPack().Id] = 5 });
+            Set(menu.Controller, "_shelf", snapshot);
+            Set(menu.Controller, "_goldBalance", menu.Root.Q<Label>("gold-balance"));
+            Set(menu.Controller, "_vaultPackCount", menu.Root.Q<Label>("vault-pack-count"));
+            Call(menu.Controller, "GuideTo", "");
+            Require(lesson.ShowTutorialChoice(accepted => Call(menu.Controller, "ApplyTutorialChoice", accepted)),
+                "first-run choice uses the main menu scroll");
+            Require(menu.Root.Q<Label>("tidbit-body").text == Loc.Get("tutorial_offer_body"), "scroll asks about the tutorial");
+            menu.Dismiss(lesson, touch, start ? "btn-tidbit-done" : "btn-tidbit-skip-tutorial", remainsShowing: start);
+
+            if (start)
+            {
+                Require(FirstRunMarkers.Has(FirstRunMarkers.TutorialStarted)
+                    && !FirstRunMarkers.Has(FirstRunMarkers.TutorialSkipped)
+                    && menu.Root.Q<Label>("tidbit-title").text == Loc.Get("tidbit_grant_title")
+                    && menu.Root.Q<Button>("btn-tidbit-skip-tutorial").style.display.value == DisplayStyle.None,
+                    "opting in remembers the choice and continues to the Royal Grant");
+                return;
+            }
+
+            Require(FirstRunMarkers.Has(FirstRunMarkers.TutorialSkipped)
+                && Get(menu.Controller, "_guideTarget") == null
+                && !menu.Root.Q<Button>("btn-find-game").ClassListContains("mm-guide-locked"),
+                "Just Play remembers the choice and frees the menu");
+            Require(menu.Root.Q<Label>("gold-balance").text == WalletDisplay.IconAmount(70)
+                && menu.Root.Q<Label>("vault-pack-count").text == Loc.Format("menu_vault_pack_count", 5),
+                "Just Play immediately shows the granted supplies");
+            FirstRunMarkers.Mark(FirstRunMarkers.CollectionGuide);
+            Require(!FirstRunMarkers.CollectionGuidePending(), "a skipped tutorial cannot rearm the menu guide");
+            using var collection = new Screen("Collection/CollectionScreen", typeof(CollectionController));
+            var collectionLesson = BindCollection(collection, account);
+            Require(!collectionLesson.IsShowing && Get(collection.Controller, "_spotlight") == null,
+                "visiting Collection after skipping shows neither the lesson nor the spotlight");
         }
 
         private static void VerifyMenu(bool touch)
@@ -153,13 +206,13 @@ namespace Kingdom.Editor
                 Send(up, (VisualElement)_panel.GetCapturingElement(touch ? 1 : 0) ?? target, touch, 0);
             }
 
-            public void Dismiss(FirstRunTidbit lesson, bool touch)
+            public void Dismiss(FirstRunTidbit lesson, bool touch, string button = "btn-tidbit-done", bool remainsShowing = false)
             {
                 var scroll = (ProclamationScroll)Get(lesson, "_scroll");
                 FinishMotion(scroll);
-                Tap("btn-tidbit-done", touch);
+                Tap(button, touch);
                 FinishMotion(scroll);
-                Require(!lesson.IsShowing, "lesson dismisses");
+                Require(lesson.IsShowing == remainsShowing, "scroll advances after tapping " + button);
             }
 
             private void FinishMotion(ProclamationScroll scroll)

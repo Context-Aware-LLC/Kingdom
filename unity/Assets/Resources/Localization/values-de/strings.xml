@@ -378,6 +378,10 @@
     <string name="signin_error_not_configured">In dieser Version ist kein Anmeldedienst eingerichtet.</string>
     <string name="signin_error_no_account">Für diese E-Mail-Adresse gibt es kein Konto. Prüf die Schreibweise oder geh zurück und wähle „Ich bin neu hier“.</string>
     <string name="signin_sign_in_button">Anmelden</string>
+    <string name="tutorial_offer_title">Eine königliche Einführung</string>
+    <string name="tutorial_offer_body">Möchtest du eine Führung durchs Königreich?</string>
+    <string name="tutorial_offer_start">Tutorial starten</string>
+    <string name="tutorial_offer_skip">Einfach spielen</string>
     <string name="tidbit_menu_title">Das Königreich, will erkundet werden.\n</string>
     <string name="tidbit_menu_body">\nGeh auf Quests, bestaune deine Sammlung oder zieh in die glorreiche Schlacht\n\nDas sind die Freuden des Königreichslebens schlechthin.</string>
     <string name="tidbit_grant_title">Eine königliche Gabe</string>

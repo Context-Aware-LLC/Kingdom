@@ -323,6 +323,7 @@ namespace Kingdom.Presentation
         private void ResumeCollectionGuide()
         {
             if (_guideStep != GuideStep.None || NoRecord || _drawerOpen) return;
+            if (FirstRunMarkers.Has(FirstRunMarkers.TutorialSkipped)) return;
             if (!FirstRunMarkers.Has(FirstRunMarkers.Tidbit("filters")))
                 Light(_queryDrawer == null ? GuideStep.None : GuideStep.OpenFilters);
             else if (FirstRunMarkers.Has(FirstRunMarkers.CollectionDecksGuide)

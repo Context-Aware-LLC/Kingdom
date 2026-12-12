@@ -48,11 +48,14 @@ namespace Kingdom.Presentation
         private readonly VisualElement _art;
         private readonly Label _title;
         private readonly Label _body;
+        private readonly Button _done;
+        private readonly Button _skipTutorial;
         private readonly IUiSpriteProvider _sprites;
         private NarratorVoice _voice;
 
         private readonly List<Tidbit> _queue = new List<Tidbit>();
         private Action _onDone;
+        private Action<bool> _onTutorialChoice;
 
         /// <param name="root">Any element the <c>tidbit-*</c> tree sits under.</param>
         /// <param name="sprites">Illustration source. Defaults to the same editor/addressable pair
@@ -74,8 +77,10 @@ namespace Kingdom.Presentation
             else _sprites = new AddressableUiSpriteProvider();
 #endif
 
-            Button done = root.Q<Button>("btn-tidbit-done");
-            if (done != null) done.clicked += Advance;
+            _done = root.Q<Button>("btn-tidbit-done");
+            if (_done != null) _done.clicked += Advance;
+            _skipTutorial = root.Q<Button>("btn-tidbit-skip-tutorial");
+            if (_skipTutorial != null) _skipTutorial.clicked += () => SelectTutorial(false);
 
             if (_card != null && _card.parent != null) _scroll = new ProclamationScroll(_card);
             _overlay?.RegisterCallback<DetachFromPanelEvent>(_ => Cancel());
@@ -102,7 +107,26 @@ namespace Kingdom.Presentation
         /// caller that only wants to continue can ignore the return value entirely.
         /// </returns>
         public bool Show(TidbitTrigger trigger, Action onDone = null)
-            => Show(TidbitCatalog.For(trigger), onDone);
+            => Show(FirstRunMarkers.Has(FirstRunMarkers.TutorialSkipped) ? null : TidbitCatalog.For(trigger), onDone);
+
+        /// <summary>Offer the tutorial on the main-menu scroll before presenting any lessons.</summary>
+        public bool ShowTutorialChoice(Action<bool> onChoice)
+        {
+            if (!IsBound || _scroll == null || _done == null || _skipTutorial == null) return false;
+
+            Cancel();
+            _onTutorialChoice = onChoice;
+            _title.text = Loc.Get("tutorial_offer_title");
+            _body.text = Loc.Get("tutorial_offer_body");
+            if (_art != null) _art.style.display = DisplayStyle.None;
+            _done.text = Loc.Get("tutorial_offer_start");
+            _skipTutorial.text = Loc.Get("tutorial_offer_skip");
+            _skipTutorial.style.display = DisplayStyle.Flex;
+            _overlay.RemoveFromClassList(HiddenClass);
+            IsShowing = true;
+            _scroll.Open(Stamp);
+            return true;
+        }
 
         /// <inheritdoc cref="Show(TidbitTrigger, Action)"/>
         public bool Show(IReadOnlyList<Tidbit> tidbits, Action onDone = null)
@@ -144,6 +168,12 @@ namespace Kingdom.Presentation
 
         private void Advance()
         {
+            if (_onTutorialChoice != null)
+            {
+                SelectTutorial(true);
+                return;
+            }
+
             // A tap while the scroll is still moving is a tap on a button that is half behind a
             // roller; it is not the player saying they have read it.
             if (!IsShowing || _queue.Count == 0 || _scroll?.IsMoving == true) return;
@@ -162,6 +192,18 @@ namespace Kingdom.Presentation
             SealStamp.Clear(_scroll?.Root);
             if (_scroll != null) _scroll.Close(Finish);
             else Finish();
+        }
+
+        private void SelectTutorial(bool start)
+        {
+            if (!IsShowing || _onTutorialChoice == null || _scroll.IsMoving) return;
+            Action<bool> choice = _onTutorialChoice;
+            SealStamp.Clear(_scroll.Root);
+            _scroll.Close(() =>
+            {
+                Hide();
+                choice(start);
+            });
         }
 
         private void Finish()
@@ -225,6 +267,12 @@ namespace Kingdom.Presentation
 
         private void Hide()
         {
+            if (_onTutorialChoice != null)
+            {
+                _onTutorialChoice = null;
+                _done.text = Loc.Get("common_got_it");
+                _skipTutorial.style.display = DisplayStyle.None;
+            }
             IsShowing = false;
             if (_voice != null) _voice.Close();
             _voice = null;

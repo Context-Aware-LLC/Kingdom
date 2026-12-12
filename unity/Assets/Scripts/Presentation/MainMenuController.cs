@@ -365,8 +365,8 @@ namespace Kingdom.Presentation
         /// account's first menu shows the royal-grant tidbit, then the shards, gold and packs flying to
         /// where they live (<see cref="PresentGift"/>), then guides the player to the vault.</para>
         ///
-        /// <para><b>The starter balance guides; the marker does not.</b> Every arrival that still
-        /// holds starter packs holds the player to the vault (<see cref="ApplyGuide"/>).
+        /// <para>For players taking the tutorial, every arrival that still holds starter packs
+        /// guides them to the vault (<see cref="ApplyGuide"/>).
         /// <see cref="FirstRunMarkers.GiftPresented"/> only stops the presentation playing twice, and
         /// <see cref="FirstRunMarkers.Gift"/> picks the vault's congratulations face.</para>
         /// </summary>
@@ -394,9 +394,8 @@ namespace Kingdom.Presentation
 
             if (!AuthGateway.IsSignedIn) return;
 
-            // The ledger balance owns the vault guide. The local markers only decide whether the
-            // grant is presented and which face the vault wears, so quitting after one open cannot
-            // strand the rest of the starter packs behind a marker that has already been written.
+            // Use the ledger balance to drive the vault guide for players taking the tutorial,
+            // including those who already opened a starter pack and returned to the menu.
             // Reuse a successful startup snapshot so the menu does not read /collection twice. Stay
             // self-sufficient when startup had no authoritative answer: a transient failure there
             // must not strand the gift, and TokenForConnectAsync is a no-op when the token is fresh.
@@ -407,6 +406,7 @@ namespace Kingdom.Presentation
             _starterPacks = snapshot.PackCount(StarterPackId);
             // Only before any starter pack is opened: a player who has opened one has had the gift.
             _presentGift = _starterPacks > 0
+                && !FirstRunMarkers.Has(FirstRunMarkers.TutorialSkipped)
                 && !FirstRunMarkers.Has(FirstRunMarkers.Gift)
                 && !FirstRunMarkers.Has(FirstRunMarkers.GiftPresented);
 
@@ -584,7 +584,10 @@ namespace Kingdom.Presentation
             _tidbit = new FirstRunTidbit(_root);
             if (_presentGift)
             {
-                PresentGift();
+                if (FirstRunMarkers.Has(FirstRunMarkers.TutorialStarted))
+                    PresentGift();
+                else if (!_tidbit.ShowTutorialChoice(ApplyTutorialChoice))
+                    ApplyTutorialChoice(false);
                 // Nothing else opens over the grant: the Herald records the reign silently and a
                 // prize choice waits for the next arrival.
                 _ = AnnounceKingAsync(firstLook: true);
@@ -617,6 +620,22 @@ namespace Kingdom.Presentation
             _ = AnnounceKingAsync(firstLook || _guideTarget != null);
         }
 
+        private void ApplyTutorialChoice(bool start)
+        {
+            if (start)
+            {
+                FirstRunMarkers.Mark(FirstRunMarkers.TutorialStarted);
+                PresentGift();
+                return;
+            }
+
+            FirstRunMarkers.Mark(FirstRunMarkers.TutorialSkipped);
+            _presentGift = false;
+            RenderWalletBalances(_shelf);
+            RenderVaultEntry(_shelf);
+            GuideTo(null);
+        }
+
         // ── First-run guide (Sam, 2026-11-04) ──────────────────────────────────────────
 
         /// <summary>
@@ -637,6 +656,7 @@ namespace Kingdom.Presentation
             try
             {
                 return AuthGateway.IsSignedIn && FirstRunMarkers.Has(FirstRunMarkers.QuestLesson)
+                    && !FirstRunMarkers.Has(FirstRunMarkers.TutorialSkipped)
                     && !FirstRunMarkers.Has(FirstRunMarkers.Tidbit("store"));
             }
             catch (Exception ex)
@@ -698,7 +718,7 @@ namespace Kingdom.Presentation
             string target = null;
             try
             {
-                if (AuthGateway.IsSignedIn)
+                if (AuthGateway.IsSignedIn && !FirstRunMarkers.Has(FirstRunMarkers.TutorialSkipped))
                 {
                     if (_presentGift) target = "";
                     else if (_starterPacks > 0) target = VaultButton;
@@ -1311,7 +1331,8 @@ namespace Kingdom.Presentation
             PackVaultController.ReturnScene = ScreenNav.MainMenu;
             PackVaultController.Pending = null;
             // Starter packs still held and none opened yet: the vault wears its gift face.
-            PackVaultController.Mode = _starterPacks > 0 && !FirstRunMarkers.Has(FirstRunMarkers.Gift)
+            PackVaultController.Mode = _starterPacks > 0 && !FirstRunMarkers.Has(FirstRunMarkers.TutorialSkipped)
+                && !FirstRunMarkers.Has(FirstRunMarkers.Gift)
                 ? PackVaultMode.Gift
                 : PackVaultMode.Vault;
             ScreenNav.Go(ScreenNav.PackVault);
