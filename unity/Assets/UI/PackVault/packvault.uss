@@ -352,6 +352,43 @@
     height: 100%;
 }
 
+/* The held stack's count: far larger than a rack bubble, and centred ABOVE the pack so the finger
+ * on the pack's middle does not cover it. */
+.vault-ghost__count {
+    top: -72px;
+    right: auto;
+    left: 50%;
+    translate: -50% 0;
+    min-width: 112px;
+    height: 112px;
+    border-radius: 56px;
+    border-width: 4px;
+    font-size: 64px;
+}
+
+/* The light thrown off the count on each +1. PackRackDrag adds one behind the bubble, sends it out
+ * with --out on the next frame, and removes it. */
+.vault-ghost__pulse {
+    position: absolute;
+    top: -72px;
+    left: 50%;
+    translate: -50% 0;
+    width: 112px;
+    height: 112px;
+    border-radius: 56px;
+    background-color: rgb(255, 226, 179);
+    opacity: 0.85;
+    scale: 1 1;
+    transition-property: scale, opacity;
+    transition-duration: 300ms, 300ms;
+    transition-timing-function: ease-out, ease-out;
+}
+
+.vault-ghost__pulse--out {
+    opacity: 0;
+    scale: 2.2 2.2;
+}
+
 /* A booster is a portrait object. 0.7 is the reveal card's ratio, so a pack and the cards it
  * becomes read as the same family — and it is the ratio the starter pack's art is authored at
  * (1024x1536, spec §6.1). `aspect-ratio` IS supported; the claim that it is not was true once and

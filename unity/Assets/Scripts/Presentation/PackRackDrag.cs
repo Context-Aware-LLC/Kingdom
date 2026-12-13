@@ -179,10 +179,22 @@ namespace Kingdom.Presentation
             if (_count >= Cap) return;
             _count++;
             UpdateBadge();
+            Pulse();
             // Pop, then settle: the transition on .vault-count runs out and back on one class toggle.
             Label badge = _ghostBadge;
             badge.AddToClassList("vault-count--bump");
             badge.schedule.Execute(() => badge.RemoveFromClassList("vault-count--bump")).StartingIn(110);
+        }
+
+        private void Pulse()
+        {
+            var pulse = new VisualElement { pickingMode = PickingMode.Ignore };
+            pulse.AddToClassList("vault-ghost__pulse");
+            _ghost.Insert(_ghost.IndexOf(_ghostBadge), pulse);
+            // Scheduled on the pulse itself, so dropping the ghost takes the timers with it. The delay
+            // lets the start state resolve; a class added in the same frame would not transition.
+            pulse.schedule.Execute(() => pulse.AddToClassList("vault-ghost__pulse--out")).StartingIn(16);
+            pulse.schedule.Execute(pulse.RemoveFromHierarchy).StartingIn(340);
         }
 
         private void StopTick()
