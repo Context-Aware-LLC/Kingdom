@@ -124,7 +124,7 @@ namespace Kingdom.Editor
             screen.Tap("query-toggle", touch);
             Require(lesson.IsShowing && !screen.Root.Q<Button>("decks-button").ClassListContains("col-guide"),
                 "Filters lesson opens before Decks is highlighted");
-            screen.Dismiss(lesson, touch);
+            screen.DismissAfterNarration(lesson, touch);
             screen.Expect("query-toggle", "guide_close_filters");
             Require(screen.Root.Q("query-scrim").pickingMode == PickingMode.Position
                 && !screen.Root.Q<Button>("decks-button").ClassListContains("col-guide"), "open Filters intercepts Decks and highlights only Close Filters");
@@ -213,6 +213,24 @@ namespace Kingdom.Editor
                 Tap(button, touch);
                 FinishMotion(scroll);
                 Require(lesson.IsShowing == remainsShowing, "scroll advances after tapping " + button);
+            }
+
+            public void DismissAfterNarration(FirstRunTidbit lesson, bool touch)
+            {
+                var scroll = (ProclamationScroll)Get(lesson, "_scroll");
+                FinishMotion(scroll);
+                // This edit-mode panel has no audio source. Drive the playback-completion
+                // signal independently of the tap and the scroll's own animation.
+                Set(lesson, "_awaitingVoice", true);
+                Tap("btn-tidbit-done", touch);
+                Require(lesson.IsShowing && !scroll.IsMoving
+                    && !FirstRunMarkers.Has(FirstRunMarkers.Tidbit("filters"))
+                    && !Root.Q<Button>("btn-tidbit-done").enabledInHierarchy,
+                    "an early tap waits on the open lesson without recording it or changing the guide");
+                Call(lesson, "OnVoiceFinished");
+                FinishMotion(scroll);
+                Require(!lesson.IsShowing && FirstRunMarkers.Has(FirstRunMarkers.Tidbit("filters")),
+                    "the queued tap advances once when narration ends");
             }
 
             private void FinishMotion(ProclamationScroll scroll)

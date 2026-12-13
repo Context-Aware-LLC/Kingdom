@@ -34,7 +34,7 @@ namespace Kingdom.Presentation
     /// <para><b>The scroll is <see cref="ProclamationScroll"/></b>, wrapped around the
     /// <c>tidbit-card</c> block every host carries, so the hosts' markup did not change.</para>
     ///
-    /// <para><b><c>onDone</c> runs after the scroll has rolled shut</b>, not on the tap.
+    /// <para><b><c>onDone</c> runs after narration and after the scroll has rolled shut.</b>
     /// <see cref="IsShowing"/> stays true until then.</para>
     /// </summary>
     public sealed class FirstRunTidbit
@@ -52,6 +52,8 @@ namespace Kingdom.Presentation
         private readonly Button _skipTutorial;
         private readonly IUiSpriteProvider _sprites;
         private NarratorVoice _voice;
+        private bool _awaitingVoice;
+        private bool _advanceAfterVoice;
 
         private readonly List<Tidbit> _queue = new List<Tidbit>();
         private Action _onDone;
@@ -84,6 +86,15 @@ namespace Kingdom.Presentation
 
             if (_card != null && _card.parent != null) _scroll = new ProclamationScroll(_card);
             _overlay?.RegisterCallback<DetachFromPanelEvent>(_ => Cancel());
+            if (IsBound)
+            {
+                root.RegisterCallback<NavigationCancelEvent>(GateScreenInput, TrickleDown.TrickleDown);
+                root.RegisterCallback<NavigationSubmitEvent>(GateScreenInput, TrickleDown.TrickleDown);
+                root.RegisterCallback<PointerDownEvent>(GateScreenInput, TrickleDown.TrickleDown);
+                root.RegisterCallback<PointerUpEvent>(GateScreenInput, TrickleDown.TrickleDown);
+                root.RegisterCallback<ClickEvent>(GateScreenInput, TrickleDown.TrickleDown);
+                root.RegisterCallback<WheelEvent>(GateScreenInput, TrickleDown.TrickleDown);
+            }
 
             // Hidden regardless of what the markup said — a host that forgets the hidden class would
             // otherwise open its screen behind a dimmed backdrop with no way past it.
@@ -124,7 +135,11 @@ namespace Kingdom.Presentation
             _skipTutorial.style.display = DisplayStyle.Flex;
             _overlay.RemoveFromClassList(HiddenClass);
             IsShowing = true;
-            _scroll.Open(Stamp);
+            _scroll.Open(() =>
+            {
+                Stamp();
+                _done.Focus();
+            });
             return true;
         }
 
@@ -148,7 +163,6 @@ namespace Kingdom.Presentation
             Render(_queue[0], stamp: false);
             _overlay.RemoveFromClassList(HiddenClass);
             IsShowing = true;
-            _voice = NarratorVoice.Create();
             if (_scroll != null) _scroll.Open(PresentLine);
             else PresentLine();
             return true;
@@ -166,6 +180,14 @@ namespace Kingdom.Presentation
             Hide();
         }
 
+        private void GateScreenInput(EventBase evt)
+        {
+            if (!IsShowing) return;
+            if (evt is not NavigationCancelEvent && evt.target is VisualElement target
+                && (target == _overlay || _overlay.Contains(target))) return;
+            evt.StopImmediatePropagation();
+        }
+
         private void Advance()
         {
             if (_onTutorialChoice != null)
@@ -177,7 +199,12 @@ namespace Kingdom.Presentation
             // A tap while the scroll is still moving is a tap on a button that is half behind a
             // roller; it is not the player saying they have read it.
             if (!IsShowing || _queue.Count == 0 || _scroll?.IsMoving == true) return;
-            _voice?.Stop();
+            if (_awaitingVoice)
+            {
+                _advanceAfterVoice = true;
+                _done?.SetEnabled(false);
+                return;
+            }
 
             // Recorded here rather than in Render: a beat is seen when the player says so.
             FirstRunMarkers.Mark(FirstRunMarkers.Tidbit(_queue[0].Id));
@@ -241,9 +268,22 @@ namespace Kingdom.Presentation
         {
             if (!IsShowing || _queue.Count == 0) return;
             Stamp();
+            _done?.Focus();
             // A tidbit without a recording is still a complete card.
             string voice = _queue[0].VoiceAddress;
-            if (!string.IsNullOrEmpty(voice)) _voice?.Play(voice);
+            if (string.IsNullOrEmpty(voice) || !Application.isPlaying) return;
+            _voice ??= NarratorVoice.Create();
+            _awaitingVoice = true;
+            _voice.Play(voice, onFinished: OnVoiceFinished);
+        }
+
+        private void OnVoiceFinished()
+        {
+            _awaitingVoice = false;
+            if (!_advanceAfterVoice) return;
+            _advanceAfterVoice = false;
+            _done?.SetEnabled(true);
+            Advance();
         }
 
         /// <summary>Every proclamation is sealed once it is open: the wax lands on the sheet's
@@ -274,6 +314,9 @@ namespace Kingdom.Presentation
                 _skipTutorial.style.display = DisplayStyle.None;
             }
             IsShowing = false;
+            _awaitingVoice = false;
+            _advanceAfterVoice = false;
+            _done?.SetEnabled(true);
             if (_voice != null) _voice.Close();
             _voice = null;
             _scroll?.Stop();

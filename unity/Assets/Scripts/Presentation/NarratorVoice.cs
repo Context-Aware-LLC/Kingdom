@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -20,6 +21,7 @@ namespace Kingdom.Presentation
         private AsyncOperationHandle<AudioClip> _load;
         private bool _closed;
         private bool _closeWhenDone;
+        private Action _onFinished;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => _speaking = null;
@@ -41,50 +43,57 @@ namespace Kingdom.Presentation
 
         /// <param name="closeWhenDone">For a line nobody owns: the voice destroys itself when the
         /// line ends, fails to load, or is cut off by another line.</param>
-        public void Play(string address, bool closeWhenDone = false)
+        /// <param name="onFinished">Called when the line ends, fails to load, or is interrupted.
+        /// Explicitly stopping or closing the voice discards the callback.</param>
+        public void Play(string address, bool closeWhenDone = false, Action onFinished = null)
         {
             Stop();
             if (_closed) return;
             _closeWhenDone = closeWhenDone;
+            _onFinished = onFinished;
             if (string.IsNullOrEmpty(address)) { Finish(); return; }
-            StartCoroutine(LoadAndPlay(address));
+
+            try { _load = Addressables.LoadAssetAsync<AudioClip>(address); }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[NarratorVoice] Could not load '{address}': {ex.Message}");
+                Finish();
+                return;
+            }
+            StartCoroutine(PlayLoadedLine(address));
         }
 
-        private IEnumerator LoadAndPlay(string address)
+        private IEnumerator PlayLoadedLine(string address)
         {
-            _load = Addressables.LoadAssetAsync<AudioClip>(address);
             yield return _load;
-            if (_load.Status != AsyncOperationStatus.Succeeded || _load.Result == null)
+            if (!_load.IsValid() || _load.Status != AsyncOperationStatus.Succeeded || _load.Result == null)
             {
                 Debug.LogWarning($"[NarratorVoice] Could not load '{address}'; the text remains available.");
                 Finish();
                 yield break;
             }
 
-            if (_speaking != null && _speaking != this) _speaking.Interrupt();
+            if (_speaking != null && _speaking != this) _speaking.Finish();
             _speaking = this;
             _source.clip = _load.Result;
             _source.Play();
 
-            if (!_closeWhenDone) yield break;
             while (_source.isPlaying) yield return null;
-            Finish();
-        }
-
-        /// <summary>Another line took the floor.</summary>
-        private void Interrupt()
-        {
-            Stop();
             Finish();
         }
 
         private void Finish()
         {
+            Action finished = _onFinished;
             if (_closeWhenDone) Close();
+            else Stop();
+            finished?.Invoke();
         }
 
         public void Stop()
         {
+            _onFinished = null;
+            _closeWhenDone = false;
             if (_speaking == this) _speaking = null;
             StopAllCoroutines();
             if (_source != null)
