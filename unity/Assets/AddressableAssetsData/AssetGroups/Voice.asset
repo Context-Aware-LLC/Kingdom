@@ -110,6 +110,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 60ec7174d2f54664826dcbfe6e44b503
+    m_Address: vo/vo_herald_tidbit_filters
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 719a7dd3183448cab256944944c71920
     m_Address: vo/vo_herald_guide_tap_collection
     m_ReadOnly: 0

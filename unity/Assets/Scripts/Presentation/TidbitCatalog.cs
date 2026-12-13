@@ -123,8 +123,7 @@ namespace Kingdom.Presentation
             new Tidbit("match-pick", TidbitTrigger.MatchPickArrival, "tidbit_match_pick_title", "tidbit_match_pick_body", "tidbit_match_pick", "vo/vo_herald_tidbit_match_pick"),
             new Tidbit("characters", TidbitTrigger.CharacterCreateArrival, "tidbit_characters_title", "tidbit_characters_body", "tidbit_characters", "vo/vo_herald_tidbit_characters"),
             new Tidbit("collection", TidbitTrigger.CollectionArrival, "tidbit_collection_title", "tidbit_collection_body", "tidbit_collection", "vo/vo_herald_tidbit_collection"),
-            // Copy is blank until Sam writes it, and it has no Herald recording yet.
-            new Tidbit("filters", TidbitTrigger.FiltersHighlighted, "tidbit_filters_title", "tidbit_filters_body", "tidbit_filters"),
+            new Tidbit("filters", TidbitTrigger.FiltersHighlighted, "tidbit_filters_title", "tidbit_filters_body", "tidbit_filters", "vo/vo_herald_tidbit_filters"),
             new Tidbit("deck-editor", TidbitTrigger.DeckEditorArrival, "tidbit_deck_editor_title", "tidbit_deck_editor_body", "tidbit_deck_editor", "vo/vo_herald_tidbit_deck_editor"),
             new Tidbit("vault", TidbitTrigger.PackVaultArrival, "tidbit_vault_title", "tidbit_vault_body", "tidbit_vault", "vo/vo_herald_tidbit_vault"),
             // PARKED, not retired (Sam, 2026-11-06): "Entering The Kingdom." moves out of the vault
