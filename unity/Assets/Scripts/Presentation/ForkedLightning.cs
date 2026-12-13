@@ -34,10 +34,11 @@ namespace Kingdom.Presentation
 
         /// <summary>The most the sprite is scaled ACROSS its length. At 1 the arc stands about
         /// five world units tall; a card is two.</summary>
-        private const float MaxThickness = 0.25f * SpellSchoolEffects.Size;
+        private const float MaxThickness = 0.36f * SpellSchoolEffects.Size;
         /// <summary>How long a hop stays lit after it lands, and how long it takes to go.</summary>
         private const float LingerSeconds = 0.09f * SpellSchoolEffects.Tempo;
         private const float FadeSeconds = 0.19f * SpellSchoolEffects.Tempo;
+        private static readonly Color Spark = new Color(0.78f, 0.94f, 1f);
 
         /// <summary>Card materials are opaque, so depth is what draws the bolt over them — it
         /// rides this fraction of the way from the board to the camera. Lifting along the camera
@@ -50,6 +51,7 @@ namespace Kingdom.Presentation
         {
             public Transform Transform;
             public SpriteRenderer Renderer;
+            public SpriteRenderer Halo;
             public Vector3 From, To;      // world; the arc grows From → To
             public bool Mirrored;
             public float GrowStart, GrowEnd;
@@ -63,7 +65,7 @@ namespace Kingdom.Presentation
         {
             float wait = strikeInSeconds - leadSeconds;
             if (wait > 0f) yield return new WaitForSeconds(wait);
-            if (parent == null || camera == null) yield break;
+            if (parent == null || camera == null || targets.Count == 0) yield break;
 
             Vector3 eye = camera.transform.position;
             Vector3 Lift(Vector3 p) => Vector3.Lerp(p, eye, DepthFraction);
@@ -89,7 +91,10 @@ namespace Kingdom.Presentation
             }
 
             foreach (Arc arc in arcs)
+            {
                 if (arc.Transform != null) Object.Destroy(arc.Transform.gameObject);
+                if (arc.Halo != null) Object.Destroy(arc.Halo.gameObject);
+            }
         }
 
         private static Arc Make(Transform parent, Sprite sprite, Vector3 from, Vector3 to,
@@ -101,9 +106,12 @@ namespace Kingdom.Presentation
             SpriteMaterials.Set(sr, sprite);
             sr.sortingOrder = SortOrder;
             sr.enabled = false;
+            // The arc stretches and rotates; the halo stays round and fixed to the hit.
+            SpriteRenderer halo = HeroPowerHalo.Make(parent, SortOrder + 1);
+            Object.Destroy(halo.gameObject, growEnd + LingerSeconds + FadeSeconds + 0.1f);
             return new Arc
             {
-                Transform = go.transform, Renderer = sr, From = from, To = to,
+                Transform = go.transform, Renderer = sr, Halo = halo, From = from, To = to,
                 Mirrored = mirrored, GrowStart = growStart, GrowEnd = growEnd,
             };
         }
@@ -125,9 +133,16 @@ namespace Kingdom.Presentation
 
             // Lightning does not hold still: the brightness jumps every frame it is alive.
             Color c = Color.white;
-            c.a = fade * Random.Range(0.86f, 1f);
+            c.a = fade * Random.Range(0.95f, 1f);
             arc.Renderer.color = c;
             arc.Renderer.enabled = true;
+
+            if (t >= arc.GrowEnd && arc.Halo != null)
+            {
+                float flash = Mathf.Clamp01((t - arc.GrowEnd) / (LingerSeconds + FadeSeconds));
+                HeroPowerHalo.Pose(arc.Halo, arc.To, BoardController.CardH * Mathf.Lerp(1.25f, 1.72f, flash),
+                    Spark, 1f - flash);
+            }
         }
 
         /// <summary>Rotate, scale and move the sprite so its big flare sits on

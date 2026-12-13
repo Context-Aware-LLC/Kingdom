@@ -183,8 +183,9 @@ namespace Kingdom.Presentation
 #else
                 _uiSprites ??= new AddressableUiSpriteProvider();
 #endif
-                string key = beat.Delivery == HeroPowerDelivery.StonewardenSummon
-                    ? "effect_summon_stonewarden" : "effect_summon_tidecaller";
+                bool stone = beat.Delivery == HeroPowerDelivery.StonewardenSummon;
+                string key = stone ? "effect_summon_stonewarden" : "effect_summon_tidecaller";
+                Color light = stone ? new Color(1f, 0.84f, 0.53f) : new Color(0.63f, 0.95f, 1f);
                 Sprite sheet = _uiSprites.Get(key);
                 if (sheet != null && beat.SummonSlot >= 0)
                 {
@@ -192,7 +193,7 @@ namespace Kingdom.Presentation
                     Transform slot = boardAnchors.AnchorFor(beat.SummonController, Zone.Board, beat.SummonSlot);
                     if (slot != null)
                         StartCoroutine(SummonHeroPowerEffect.Play(transform, sheet, slot,
-                            strikeInSeconds));
+                            strikeInSeconds, light));
                 }
                 return;
             }
@@ -277,12 +278,15 @@ namespace Kingdom.Presentation
 #endif
                 Sprite vine = empowerSocket != null ? _uiSprites.Get(SpellSchoolEffects.VerdantTravelKey) : null;
                 Sprite wreath = _uiSprites.Get(SpellSchoolEffects.VerdantTargetKey);
+                const float empowerScale = 1.45f;
                 if (vine != null)
                     StartCoroutine(SpellSchoolEffects.VineBolt(transform, vine, wreath, camera, empowerSocket,
-                        target, at.Value, strikeInSeconds));
+                        target, at.Value, strikeInSeconds, sizeMultiplier: empowerScale));
                 else if (wreath != null)
                     StartCoroutine(SpellSchoolEffects.Burst(transform, wreath, camera, target,
-                        at.Value, strikeInSeconds));
+                        at.Value, strikeInSeconds, sizeMultiplier: empowerScale));
+                StartCoroutine(HeroPowerHalo.Bloom(transform, target, at.Value, camera, strikeInSeconds,
+                    new Color(0.84f, 1f, 0.48f)));
                 return;
             }
 

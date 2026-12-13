@@ -24,7 +24,9 @@ namespace Kingdom.Presentation
             SpriteMaterials.Set(renderer, art);
             // Below the flying card (80), above the deck furniture.
             renderer.sortingOrder = 79;
-            float scale = DeckPileView.PileW * 1.85f * SpellSchoolEffects.Size / Mathf.Max(art.bounds.size.x, art.bounds.size.y);
+            float scale = DeckPileView.PileW * 2.65f * SpellSchoolEffects.Size / Mathf.Max(art.bounds.size.x, art.bounds.size.y);
+            SpriteRenderer halo = HeroPowerHalo.Make(go.transform, renderer.sortingOrder - 1);
+            Color gold = new Color(1f, 0.88f, 0.52f);
             float duration = gather + TailSeconds;
             // Timed destruction also cleans up if the director is disabled mid-animation.
             Object.Destroy(go, duration + 0.1f);
@@ -35,8 +37,12 @@ namespace Kingdom.Presentation
                 float fade = Mathf.Clamp01((elapsed - gather) / TailSeconds);
                 go.transform.position = deck.position + Vector3.back * 0.06f;
                 go.transform.rotation = Quaternion.Euler(0f, 0f, -18f + 36f * elapsed / duration);
-                go.transform.localScale = Vector3.one * scale * Mathf.Lerp(0.72f, 1.08f, rise);
-                renderer.color = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, rise) * (1f - fade * fade));
+                float artScale = scale * Mathf.Lerp(0.72f, 1.08f, rise);
+                go.transform.localScale = Vector3.one * artScale;
+                float alpha = Mathf.SmoothStep(0f, 1f, rise) * (1f - fade * fade);
+                renderer.color = new Color(1f, 1f, 1f, alpha);
+                HeroPowerHalo.Pose(halo, go.transform.position,
+                    DeckPileView.PileW * Mathf.Lerp(1.9f, 3.7f, rise) / artScale, gold, alpha);
                 yield return null;
             }
             if (go != null) Object.Destroy(go);

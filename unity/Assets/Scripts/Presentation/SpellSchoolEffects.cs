@@ -479,9 +479,9 @@ namespace Kingdom.Presentation
         /// <summary>A vine from the caster to one target, then the wreath that closes on it.</summary>
         public static IEnumerator VineBolt(Transform parent, Sprite vineSheet, Sprite wreathSheet,
                                            Camera camera, Transform from, Transform target,
-                                           Vector3 fallback, float landIn) =>
+                                           Vector3 fallback, float landIn, float sizeMultiplier = 1f) =>
             Projectile("Verdant", VerdantTravelSeconds, VerdantTargetSeconds, 0.09f, VineHeadOffset,
-                       parent, vineSheet, wreathSheet, camera, from, target, fallback, landIn);
+                       parent, vineSheet, wreathSheet, camera, from, target, fallback, landIn, sizeMultiplier);
 
         public static float WaterLandsAt(float cardSeconds, int index) =>
             cardSeconds + WaterLeadSeconds + index * WaterStaggerSeconds;
@@ -527,7 +527,8 @@ namespace Kingdom.Presentation
                                               float frameSeconds, float headOffset, Transform parent,
                                               Sprite ballSheet,
                                               Sprite burstSheet, Camera camera, Transform from,
-                                              Transform target, Vector3 fallback, float landIn)
+                                              Transform target, Vector3 fallback, float landIn,
+                                              float sizeMultiplier = 1f)
         {
             float travel = Mathf.Min(travelSeconds, Mathf.Max(0.01f, landIn));
             float wait = landIn - travel;
@@ -541,7 +542,7 @@ namespace Kingdom.Presentation
                 Vector3 start = from.position;
                 SpriteRenderer ball = MakeRenderer(parent, school + "Projectile");
                 Sprite[] frames = FramesOf(ballSheet);
-                float width = BoardController.CardW * 1.7f;
+                float width = BoardController.CardW * 1.7f * sizeMultiplier;
                 float elapsed = 0f;
                 while (elapsed < travel && ball != null)
                 {
@@ -571,7 +572,7 @@ namespace Kingdom.Presentation
                 since += Time.deltaTime;
                 float t = Mathf.Clamp01(since / impactSeconds);
                 Show(burst, blast, t);
-                Place(burst, camera, Target(), BoardController.CardW * Mathf.Lerp(1.2f, 1.8f, t));
+                Place(burst, camera, Target(), BoardController.CardW * sizeMultiplier * Mathf.Lerp(1.2f, 1.8f, t));
                 burst.color = new Color(1f, 1f, 1f, 1f - Ramp(t, 0.55f));
                 yield return null;
             }
@@ -624,7 +625,7 @@ namespace Kingdom.Presentation
         /// without damaging: buffed, bounced, destroyed and the rest. Starts
         /// <paramref name="startIn"/> seconds from now.</summary>
         public static IEnumerator Burst(Transform parent, Sprite sheet, Camera camera, Transform target,
-                                        Vector3 fallback, float startIn)
+                                        Vector3 fallback, float startIn, float sizeMultiplier = 1f)
         {
             if (startIn > 0f) yield return new WaitForSeconds(startIn);
             if (parent == null || sheet == null || camera == null) yield break;
@@ -639,7 +640,7 @@ namespace Kingdom.Presentation
                 float t = Mathf.Clamp01(elapsed / BurstSeconds);
                 if (target != null) last = target.position;
                 Show(sr, frames, t);
-                Place(sr, camera, last, BoardController.CardW * Mathf.Lerp(1.2f, 1.7f, t));
+                Place(sr, camera, last, BoardController.CardW * sizeMultiplier * Mathf.Lerp(1.2f, 1.7f, t));
                 sr.color = new Color(1f, 1f, 1f, Mathf.Clamp01(t * 10f) * (1f - Ramp(t, 0.55f)));
                 yield return null;
             }

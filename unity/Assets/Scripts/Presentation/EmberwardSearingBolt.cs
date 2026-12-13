@@ -10,8 +10,8 @@ namespace Kingdom.Presentation
         public const string SpriteKey = "effect_hero_power_emberward";
         private const int SortOrder = 82;
         private const float DepthFraction = 0.06f;
-        private const float TrailThickness = 0.90f * SpellSchoolEffects.Size;
-        private const float BloomSeconds = 0.25f * SpellSchoolEffects.Tempo;
+        private const float TrailThickness = 1.35f * SpellSchoolEffects.Size;
+        private const float BloomSeconds = 0.34f * SpellSchoolEffects.Tempo;
         private static Sprite _impactSprite;
 
         public static IEnumerator Play(Transform parent, Sprite sprite, Camera camera,
@@ -72,10 +72,10 @@ namespace Kingdom.Presentation
                 float a = 1f - progress;
                 Color c = Color.white; c.a = a;
                 bolt.color = c;
-                Color hot = new Color(1f, 0.76f, 0.46f, 1f - progress * progress);
+                Color hot = new Color(1f, 0.94f, 0.75f, 1f - progress * progress);
                 bloom.color = hot;
                 bloom.transform.localScale = Vector3.one * SpellSchoolEffects.Size
-                    * Mathf.Lerp(1.15f, 1.85f, Mathf.Sqrt(progress));
+                    * Mathf.Lerp(1.6f, 2.75f, Mathf.Sqrt(progress));
                 yield return null;
             }
 
@@ -96,7 +96,7 @@ namespace Kingdom.Presentation
                     float dx = (x + 0.5f - size * 0.5f) / (size * 0.5f);
                     float dy = (y + 0.5f - size * 0.5f) / (size * 0.5f);
                     float radius = Mathf.Sqrt(dx * dx + dy * dy);
-                    Color pixel = Color.Lerp(Color.white, new Color(1f, 0.50f, 0.14f), radius);
+                    Color pixel = Color.Lerp(Color.white, new Color(1f, 0.52f, 0.16f), radius * radius);
                     pixel.a = Mathf.SmoothStep(1f, 0f, radius);
                     pixels[y * size + x] = pixel;
                 }

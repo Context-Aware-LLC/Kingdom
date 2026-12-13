@@ -14,7 +14,7 @@ namespace Kingdom.Presentation
         private const float TailSeconds = 0.30f * SpellSchoolEffects.Tempo;
 
         public static IEnumerator Play(Transform parent, Sprite sheet, Transform slot,
-                                       float releaseInSeconds)
+                                       float releaseInSeconds, Color light)
         {
             float wait = Mathf.Max(0f, releaseInSeconds - LeadSeconds);
             float lead = Mathf.Clamp(releaseInSeconds, 0f, LeadSeconds);
@@ -43,6 +43,7 @@ namespace Kingdom.Presentation
             go.transform.position = slot.position + Vector3.back * 0.06f;
             var renderer = go.AddComponent<SpriteRenderer>();
             renderer.sortingOrder = SortOrder;
+            SpriteRenderer halo = HeroPowerHalo.Make(go.transform, SortOrder - 1);
             float frameSeconds = duration / (Columns * Rows);
             float elapsed = 0f;
             while (elapsed < duration)
@@ -51,11 +52,15 @@ namespace Kingdom.Presentation
                 elapsed += Time.deltaTime;
                 int frame = Mathf.Min(Columns * Rows - 1, Mathf.FloorToInt(elapsed / frameSeconds));
                 SpriteMaterials.Set(renderer, frames[frame]);
-                float scale = 2.55f * SpellSchoolEffects.Size / Mathf.Max(renderer.sprite.bounds.size.x, renderer.sprite.bounds.size.y);
-                go.transform.localScale = Vector3.one * scale;
-                go.transform.position = slot.position + Vector3.back * 0.06f;
+                float scale = 3.55f * SpellSchoolEffects.Size / Mathf.Max(renderer.sprite.bounds.size.x, renderer.sprite.bounds.size.y);
+                renderer.transform.localScale = Vector3.one * scale;
+                Vector3 at = slot.position + Vector3.back * 0.06f;
+                go.transform.position = at;
                 float fade = Mathf.InverseLerp(lead, duration, elapsed);
-                renderer.color = new Color(1f, 1f, 1f, 1f - fade);
+                renderer.color = new Color(1f, 1f, 1f, 1f - fade * fade);
+                float rise = lead > 0f ? Mathf.Clamp01(elapsed / lead) : 1f;
+                HeroPowerHalo.Pose(halo, at, (3.1f + 1.5f * rise) / scale, light,
+                    Mathf.SmoothStep(0.2f, 0.95f, rise) * (1f - fade));
                 yield return null;
             }
             foreach (Sprite sprite in frames) Object.Destroy(sprite);
