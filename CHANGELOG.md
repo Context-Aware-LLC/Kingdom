@@ -3,6 +3,28 @@
 All notable changes to Kingdom of Bad Ideas are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.29] - 2026-12-12
+
+### Added
+
+- New players can take the guided tutorial or choose **Just Play**. The guide now has spoken
+  instructions and highlights the button to tap.
+- Royal decrees appear while the game loads, finds a match or fetches the leaderboard.
+
+### Changed
+
+- Hero powers have clearer effects on the board, including a sweep of shadow when Nightveil's
+  Backstab grants Shroud.
+- Ember Zealot, Forge Warden, Stoked Flame and Kindle explain what happens when their one target
+  is a friendly minion.
+- The concede confirmation has a new line.
+
+### Fixed
+
+- The Collection tutorial guides you through opening and closing Filters before opening Decks.
+  You can continue the guide if you leave and return.
+- The prize scroll shows the result and the card back you won after you claim the last prize.
+
 ## [0.0.27] - 2026-12-05
 
 ### Changed
