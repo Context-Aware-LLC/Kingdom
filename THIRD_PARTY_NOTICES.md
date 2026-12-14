@@ -39,7 +39,6 @@ The web fonts' licence text is also at `web/landing/public/assets/fonts-OFL.txt`
 
 ## Generated assets
 
-The card art, UI art, voice, music, sound effects and 3D models were made by the project with
+The card art, UI art, voice, music, sound effects were made by the project with
 generative tools: OpenAI and Google Gemini image models, ElevenLabs (voice, music, sound effects)
-and Hyper3D Rodin (meshes). Some character animation comes from Adobe Mixamo, used under Adobe's
-terms.
+
