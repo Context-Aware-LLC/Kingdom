@@ -98,6 +98,42 @@ namespace Kingdom.Net.Server.Tests.Accounts
             Assert.That(await Ledger.HistoryAsync("p1"), Has.Count.EqualTo(3));
         }
 
+        /// <summary>
+        /// A bulk Reduce of a big collection is one batch with a row per card. Every row lands, a
+        /// replay of it lands none, and it stays quick: the Postgres ledger once sent a round trip
+        /// per row, and a ~300-row batch outlasted the phone's 30 s wait (2026-12-27).
+        /// </summary>
+        [Test]
+        public async Task Large_Batch_Appends_Every_Row_Once_And_Replays_As_A_Duplicate()
+        {
+            const int cards = 400;
+            var deltas = new List<EntitlementDelta>(cards + 1);
+            for (int i = 1; i <= cards; i++)
+                deltas.Add(new EntitlementDelta("card:" + i, -2, "craft_reduce"));
+            deltas.Add(new EntitlementDelta("shards", 20L * cards, "craft_reduce"));
+            var batch = new EntitlementBatch("p1", "craft:bulk-1", deltas, null, At);
+
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            EntitlementBatchResult first = await Ledger.ApplyBatchAsync(batch);
+            clock.Stop();
+            EntitlementBatchResult second = await Ledger.ApplyBatchAsync(batch);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(first.Applied, Is.True);
+                Assert.That(second.Duplicate, Is.True);
+                Assert.That(clock.Elapsed, Is.LessThan(TimeSpan.FromSeconds(10)),
+                    "a batch must cost a fixed number of round trips, not one per row");
+            });
+            Assert.That(await Ledger.HistoryAsync("p1"), Has.Count.EqualTo(cards + 1));
+            Assert.That(await Ledger.BalanceAsync("p1", "shards"), Is.EqualTo(20L * cards));
+            Assert.That(await Ledger.BalanceAsync("p1", "card:" + cards), Is.EqualTo(-2));
+            EntitlementGrant? row = await Ledger.FindAsync("craft:bulk-1:" + (cards - 1));
+            Assert.That(row, Is.Not.Null);
+            Assert.That(row!.Item, Is.EqualTo("card:" + cards));
+            Assert.That(row.CreatedAt, Is.EqualTo(At));
+        }
+
         [Test]
         public async Task Reused_Batch_Id_With_Different_Deltas_Is_A_Conflict()
         {
