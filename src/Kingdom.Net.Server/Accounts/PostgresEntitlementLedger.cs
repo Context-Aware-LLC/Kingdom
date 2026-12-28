@@ -80,16 +80,22 @@ namespace Kingdom.Net.Server.Accounts
             var expected = new List<EntitlementGrant>(batch.Deltas.Count);
             for (int i = 0; i < batch.Deltas.Count; i++) expected.Add(batch.GrantAt(i));
 
+            // ONE ROUND TRIP PER STATEMENT, NOT PER ROW. Every row of the batch travels as one array
+            // parameter per column, so a batch costs the same handful of round trips whether it
+            // holds two rows or three hundred. It used to send one INSERT per row, and a bulk
+            // Reduce of a big collection (a row per card, ~200+) then ran past the phone's 30 s
+            // wait: the player saw "Could not confirm the crafting result" and the transaction
+            // rolled back when the request was abandoned (2026-12-27).
+            var ids = new string[expected.Count];
+            for (int i = 0; i < expected.Count; i++) ids[i] = expected[i].ExternalTxnId;
+
             var existing = new List<EntitlementGrant>();
-            var placeholders = new List<string>(expected.Count);
-            for (int i = 0; i < expected.Count; i++) placeholders.Add("$" + (i + 1));
             await using (var find = new NpgsqlCommand(
                 "select player_id, item, qty, source, external_txn_id, created_at " +
-                "from entitlement_grant where external_txn_id in (" + string.Join(",", placeholders) + ") " +
+                "from entitlement_grant where external_txn_id = any($1) " +
                 "order by external_txn_id", conn, tx))
             {
-                for (int i = 0; i < expected.Count; i++)
-                    find.Parameters.Add(P(NpgsqlDbType.Text, expected[i].ExternalTxnId));
+                find.Parameters.Add(P(NpgsqlDbType.Array | NpgsqlDbType.Text, ids));
                 await using var reader = await find.ExecuteReaderAsync(ct);
                 while (await reader.ReadAsync(ct))
                     existing.Add(new EntitlementGrant(
@@ -122,18 +128,30 @@ namespace Kingdom.Net.Server.Accounts
                 }
             }
 
+            var players = new string[expected.Count];
+            var items = new string[expected.Count];
+            var qtys = new long[expected.Count];
+            var sources = new string[expected.Count];
+            var createdAts = new DateTime[expected.Count];
             for (int i = 0; i < expected.Count; i++)
             {
-                EntitlementGrant grant = expected[i];
-                await using var insert = new NpgsqlCommand(
-                    "insert into entitlement_grant (external_txn_id, player_id, item, qty, source, created_at) " +
-                    "values ($1,$2,$3,$4,$5,$6)", conn, tx);
-                insert.Parameters.Add(P(NpgsqlDbType.Text, grant.ExternalTxnId));
-                insert.Parameters.Add(P(NpgsqlDbType.Text, grant.PlayerId));
-                insert.Parameters.Add(P(NpgsqlDbType.Text, grant.Item));
-                insert.Parameters.Add(P(NpgsqlDbType.Bigint, grant.Qty));
-                insert.Parameters.Add(P(NpgsqlDbType.Text, grant.Source));
-                insert.Parameters.Add(P(NpgsqlDbType.TimestampTz, grant.CreatedAt.UtcDateTime));
+                players[i] = expected[i].PlayerId;
+                items[i] = expected[i].Item;
+                qtys[i] = expected[i].Qty;
+                sources[i] = expected[i].Source;
+                createdAts[i] = expected[i].CreatedAt.UtcDateTime;
+            }
+            await using (var insert = new NpgsqlCommand(
+                "insert into entitlement_grant (external_txn_id, player_id, item, qty, source, created_at) " +
+                "select * from unnest($1::text[], $2::text[], $3::text[], $4::bigint[], $5::text[], $6::timestamptz[])",
+                conn, tx))
+            {
+                insert.Parameters.Add(P(NpgsqlDbType.Array | NpgsqlDbType.Text, ids));
+                insert.Parameters.Add(P(NpgsqlDbType.Array | NpgsqlDbType.Text, players));
+                insert.Parameters.Add(P(NpgsqlDbType.Array | NpgsqlDbType.Text, items));
+                insert.Parameters.Add(P(NpgsqlDbType.Array | NpgsqlDbType.Bigint, qtys));
+                insert.Parameters.Add(P(NpgsqlDbType.Array | NpgsqlDbType.Text, sources));
+                insert.Parameters.Add(P(NpgsqlDbType.Array | NpgsqlDbType.TimestampTz, createdAts));
                 await insert.ExecuteNonQueryAsync(ct);
             }
 
