@@ -104,6 +104,34 @@ namespace Kingdom.Net.Server.Tests.Accounts
             }
         }
 
+        /// <summary>Counts the calls that cost a database round trip, forwarding to an in-memory ledger.</summary>
+        private sealed class CallCountingLedger : IEntitlementLedger
+        {
+            private readonly IEntitlementLedger _inner = new InMemoryEntitlementLedger();
+            public int Reads { get; private set; }
+            public int Writes { get; private set; }
+
+            public Task<GrantResult> GrantAsync(EntitlementGrant grant, CancellationToken ct = default)
+            { Writes++; return _inner.GrantAsync(grant, ct); }
+            public Task<int> GrantManyAsync(IReadOnlyList<EntitlementGrant> grants, CancellationToken ct = default)
+            { Writes++; return _inner.GrantManyAsync(grants, ct); }
+            public Task<EntitlementBatchResult> ApplyBatchAsync(EntitlementBatch batch, CancellationToken ct = default)
+            { Writes++; return _inner.ApplyBatchAsync(batch, ct); }
+            public Task<EntitlementBatchResult> ApplyBatchesAsync(
+                IReadOnlyList<EntitlementBatch> batches, CancellationToken ct = default)
+            { Writes++; return _inner.ApplyBatchesAsync(batches, ct); }
+            public Task<long> BalanceAsync(string p, string i, CancellationToken ct = default)
+            { Reads++; return _inner.BalanceAsync(p, i, ct); }
+            public Task<IReadOnlyDictionary<string, long>> BalancesAsync(string p, CancellationToken ct = default)
+            { Reads++; return _inner.BalancesAsync(p, ct); }
+            public Task<IReadOnlyList<EntitlementGrant>> HistoryAsync(string p, CancellationToken ct = default)
+            { Reads++; return _inner.HistoryAsync(p, ct); }
+            public Task<EntitlementGrant?> FindAsync(string t, CancellationToken ct = default)
+            { Reads++; return _inner.FindAsync(t, ct); }
+            public Task<IAsyncDisposable> AcquirePlayerMutationLockAsync(string p, CancellationToken ct = default)
+                => _inner.AcquirePlayerMutationLockAsync(p, ct);
+        }
+
         private static ICardDatabase Cards()
         {
             var cards = new List<CardDefinition>();
@@ -392,6 +420,120 @@ namespace Kingdom.Net.Server.Tests.Accounts
                 Is.EqualTo(5));
         }
 
+        /// <summary>
+        /// A stack of ten must give exactly what ten packs opened one after another give: the same
+        /// cards in the same slots, the same seed rows, the same pity. Each pack still sees the cards
+        /// the packs before it gave, which is what the duplicate protection reads.
+        /// </summary>
+        [Test]
+        public async Task A_Stack_Matches_Opening_The_Same_Packs_One_At_A_Time()
+        {
+            ICardDatabase cards = Cards();
+            var oneByOne = new InMemoryEntitlementLedger();
+            var stacked = new InMemoryEntitlementLedger();
+            for (int i = 0; i < 10; i++)
+            {
+                await GrantPackAsync(oneByOne, Player, Pack, "grant-" + i);
+                await GrantPackAsync(stacked, Player, Pack, "grant-" + i);
+            }
+
+            var single = Service(oneByOne, new LedgerPackPityStore(oneByOne, cards), cards);
+            var expected = new List<PackOpenOutcome>();
+            for (int i = 0; i < 10; i++)
+                expected.AddRange(await single.OpenManyAsync(AuthenticatedAccount(), Pack, 1));
+
+            IReadOnlyList<PackOpenOutcome> actual = await Service(stacked,
+                new LedgerPackPityStore(stacked, cards), cards).OpenManyAsync(AuthenticatedAccount(), Pack, 10);
+
+            Assert.That(actual, Has.Count.EqualTo(10));
+            for (int i = 0; i < 10; i++)
+            {
+                Assert.That(actual[i].Status, Is.EqualTo(PackOpenStatus.Opened));
+                Assert.That(actual[i].PackInstanceId, Is.EqualTo(expected[i].PackInstanceId), $"pack {i}");
+                Assert.That(Render(actual[i].Awards), Is.EqualTo(Render(expected[i].Awards)), $"pack {i}");
+                Assert.That(actual[i].Pity, Is.EqualTo(expected[i].Pity), $"pack {i}");
+            }
+            Assert.That(await RenderBalances(stacked, Player), Is.EqualTo(await RenderBalances(oneByOne, Player)));
+            Assert.That(RenderRows(await stacked.HistoryAsync(Player)),
+                Is.EqualTo(RenderRows(await oneByOne.HistoryAsync(Player))));
+            Assert.That(await new LedgerPackPityStore(stacked, cards).LoadAsync(Player, Pack.Id),
+                Is.EqualTo(expected[9].Pity));
+        }
+
+        /// <summary>
+        /// THE SLOW STACK (2026-12-28). Sam opened ten packs and sat through a long silence: the
+        /// server read his whole history three times per pack and wrote each of a pack's rows on its
+        /// own, ~150 round trips for ten. A stack now costs one history read and two writes, however
+        /// many packs are in it.
+        /// </summary>
+        [Test]
+        public async Task A_Stack_Costs_One_Read_And_Two_Writes_However_Many_Packs()
+        {
+            ICardDatabase cards = Cards();
+            var ledger = new CallCountingLedger();
+            for (int i = 0; i < 10; i++)
+                await ledger.GrantAsync(new EntitlementGrant(Player, Pack.Id, 1,
+                    EconomyService.PackPurchaseSource, "test-pack:" + i,
+                    DateTimeOffset.FromUnixTimeMilliseconds(new FixedTime().NowMs)));
+            int writesBefore = ledger.Writes;
+
+            IReadOnlyList<PackOpenOutcome> outcomes = await Service(ledger,
+                new LedgerPackPityStore(ledger, cards), cards).OpenManyAsync(AuthenticatedAccount(), Pack, 10);
+
+            Assert.That(outcomes, Has.Count.EqualTo(10));
+            Assert.That(ledger.Reads, Is.EqualTo(1), "a stack must read the player's history once");
+            Assert.That(ledger.Writes - writesBefore, Is.EqualTo(2),
+                "a stack must reserve every pack in one write and grant every card in one more");
+        }
+
+        /// <summary>
+        /// A crash after the reservations spent the shelf but before any card landed must not strand
+        /// those packs: the shelf now reads zero, and the next open finishes them, identically.
+        /// </summary>
+        [Test]
+        public async Task A_Stack_Cut_Short_After_Reserving_Finishes_On_The_Next_Open()
+        {
+            ICardDatabase cards = Cards();
+            var reference = new InMemoryEntitlementLedger();
+            var ledger = new InMemoryEntitlementLedger();
+            for (int i = 0; i < 3; i++)
+            {
+                await GrantPackAsync(reference, Player, Pack, "grant-" + i);
+                await GrantPackAsync(ledger, Player, Pack, "grant-" + i);
+            }
+            IReadOnlyList<PackOpenOutcome> expected = await Service(reference,
+                new LedgerPackPityStore(reference, cards), cards).OpenManyAsync(AuthenticatedAccount(), Pack, 3);
+
+            for (int allowed = 0; allowed < 3 * (Pack.CardCount + 2); allowed += 3)
+            {
+                var attempt = new InMemoryEntitlementLedger();
+                for (int i = 0; i < 3; i++) await GrantPackAsync(attempt, Player, Pack, "grant-" + i);
+
+                Assert.ThrowsAsync<SimulatedLedgerOutage>(async () =>
+                    await Service(new CrashingLedger(attempt, allowed), new LedgerPackPityStore(attempt, cards), cards)
+                        .OpenManyAsync(AuthenticatedAccount(), Pack, 3));
+                Assert.That(await attempt.BalanceAsync(Player, Pack.Id), Is.EqualTo(0),
+                    "the reservations should have spent the shelf before the crash");
+
+                // The production ledgers write a stack's cards as one statement, so they never stop
+                // partway; this fake loops row by row, which is the harder case: a pack whose
+                // completion row landed is finished and only the rest come back.
+                long finished = await attempt.BalanceAsync(Player, BoosterPackGrantService.OpenedItemPrefix + Pack.Id);
+                IReadOnlyList<PackOpenOutcome> resumed = await Service(attempt,
+                    new LedgerPackPityStore(attempt, cards), cards).OpenManyAsync(AuthenticatedAccount(), Pack, 10);
+
+                Assert.That(resumed, Has.Count.EqualTo(3 - finished), $"after {allowed} rows");
+                for (int i = 0; i < resumed.Count; i++)
+                    Assert.That(Render(resumed[i].Awards), Is.EqualTo(Render(expected[(int)finished + i].Awards)),
+                        $"pack {finished + i} after {allowed} rows");
+                Assert.That(RenderRows(await attempt.HistoryAsync(Player)),
+                    Is.EqualTo(RenderRows(await reference.HistoryAsync(Player))), $"after {allowed} rows");
+                Assert.That(await Service(attempt, new LedgerPackPityStore(attempt, cards), cards)
+                    .OpenManyAsync(AuthenticatedAccount(), Pack, 1), Is.Empty,
+                    "a finished stack must not be offered again");
+            }
+        }
+
         // ── the crash window ─────────────────────────────────────────────────────────────────
 
         /// <summary>
@@ -556,6 +698,12 @@ namespace Kingdom.Net.Server.Tests.Accounts
             lines.Sort(StringComparer.Ordinal);
             return string.Join(";", lines);
         }
+
+        /// <summary>Every ledger row's key, item, qty and source, sorted — the order a store returns them in is its own.</summary>
+        private static string RenderRows(IReadOnlyList<EntitlementGrant> rows)
+            => string.Join("\n", rows
+                .Select(row => $"{row.ExternalTxnId} {row.Item} {row.Qty} {row.Source}")
+                .OrderBy(line => line, StringComparer.Ordinal));
 
         private static string Render(IReadOnlyList<PackSlotAward> awards)
         {

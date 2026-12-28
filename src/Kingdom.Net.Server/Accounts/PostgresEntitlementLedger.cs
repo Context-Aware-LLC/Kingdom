@@ -159,6 +159,193 @@ namespace Kingdom.Net.Server.Accounts
             return new EntitlementBatchResult(EntitlementBatchOutcome.Applied);
         }
 
+        /// <summary>
+        /// Every row in ONE <c>insert … select from unnest(…) on conflict do nothing</c>: one round
+        /// trip and one statement, so the list lands whole or not at all. A pack stack used to send
+        /// each of its rows as its own insert (2026-12-28).
+        /// </summary>
+        public async Task<int> GrantManyAsync(IReadOnlyList<EntitlementGrant> grants, CancellationToken ct = default)
+        {
+            if (grants == null) throw new ArgumentNullException(nameof(grants));
+            if (grants.Count == 0) return 0;
+            for (int i = 0; i < grants.Count; i++)
+                if (string.IsNullOrEmpty(grants[i].ExternalTxnId))
+                    throw new ArgumentException(
+                        "A grant must carry a non-empty external transaction id; it is the idempotency key.",
+                        nameof(grants));
+
+            await using var conn = new NpgsqlConnection(_connString);
+            await conn.OpenAsync(ct);
+            await using var insert = new NpgsqlCommand(
+                "insert into entitlement_grant (external_txn_id, player_id, item, qty, source, created_at) " +
+                "select * from unnest($1::text[], $2::text[], $3::text[], $4::bigint[], $5::text[], $6::timestamptz[]) " +
+                "on conflict (external_txn_id) do nothing", conn);
+            AddRowArrays(insert, grants);
+            return await insert.ExecuteNonQueryAsync(ct);
+        }
+
+        /// <summary>
+        /// The batches judged in order inside one transaction, with one statement per step rather
+        /// than one per batch: every advisory lock, every existing-row lookup, every balance and
+        /// every insert travels as arrays. Nothing commits unless every batch is new or a replay.
+        /// </summary>
+        public async Task<EntitlementBatchResult> ApplyBatchesAsync(
+            IReadOnlyList<EntitlementBatch> batches, CancellationToken ct = default)
+        {
+            if (batches == null) throw new ArgumentNullException(nameof(batches));
+            if (batches.Count == 0) return new EntitlementBatchResult(EntitlementBatchOutcome.Duplicate);
+            string playerId = batches[0]?.PlayerId ?? throw new ArgumentNullException(nameof(batches));
+            for (int b = 0; b < batches.Count; b++)
+            {
+                if (batches[b] == null) throw new ArgumentNullException(nameof(batches));
+                if (batches[b].PlayerId != playerId)
+                    throw new ArgumentException("Every batch in one call must be for the same player.", nameof(batches));
+            }
+
+            await using var conn = new NpgsqlConnection(_connString);
+            await conn.OpenAsync(ct);
+            await using var tx = await conn.BeginTransactionAsync(ct);
+
+            // The same two keys ApplyBatchAsync takes, in the same order — every batch key first,
+            // sorted, then the player — so this cannot deadlock against it or against itself.
+            var batchKeys = new List<string>(batches.Count);
+            for (int b = 0; b < batches.Count; b++) batchKeys.Add("batch:" + batches[b].TransactionId);
+            batchKeys.Sort(StringComparer.Ordinal);
+            await using (var locks = new NpgsqlCommand(
+                "select pg_advisory_xact_lock(hashtextextended(k,0)) " +
+                "from (select k from unnest($1::text[]) k order by k collate \"C\") s", conn, tx))
+            {
+                locks.Parameters.Add(P(NpgsqlDbType.Array | NpgsqlDbType.Text, batchKeys.ToArray()));
+                await locks.ExecuteNonQueryAsync(ct);
+            }
+            await AdvisoryLockAsync(conn, tx, "player:" + playerId, ct);
+
+            var expectedByBatch = new List<List<EntitlementGrant>>(batches.Count);
+            var allIds = new List<string>();
+            for (int b = 0; b < batches.Count; b++)
+            {
+                var expected = new List<EntitlementGrant>(batches[b].Deltas.Count);
+                for (int i = 0; i < batches[b].Deltas.Count; i++)
+                {
+                    expected.Add(batches[b].GrantAt(i));
+                    allIds.Add(expected[i].ExternalTxnId);
+                }
+                expectedByBatch.Add(expected);
+            }
+
+            var existingById = new Dictionary<string, EntitlementGrant>(StringComparer.Ordinal);
+            await using (var find = new NpgsqlCommand(
+                "select player_id, item, qty, source, external_txn_id, created_at " +
+                "from entitlement_grant where external_txn_id = any($1)", conn, tx))
+            {
+                find.Parameters.Add(P(NpgsqlDbType.Array | NpgsqlDbType.Text, allIds.ToArray()));
+                await using var reader = await find.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
+                {
+                    var row = new EntitlementGrant(
+                        reader.GetString(0), reader.GetString(1), reader.GetInt64(2), reader.GetString(3),
+                        reader.GetString(4),
+                        new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc)));
+                    existingById[row.ExternalTxnId] = row;
+                }
+            }
+
+            var fresh = new List<int>(batches.Count);
+            for (int b = 0; b < batches.Count; b++)
+            {
+                var existing = new List<EntitlementGrant>();
+                foreach (EntitlementGrant wanted in expectedByBatch[b])
+                    if (existingById.TryGetValue(wanted.ExternalTxnId, out EntitlementGrant? found))
+                        existing.Add(found);
+                if (existing.Count == 0) { fresh.Add(b); continue; }
+                if (!SameRows(expectedByBatch[b], existing))
+                {
+                    await tx.RollbackAsync(ct);
+                    return new EntitlementBatchResult(EntitlementBatchOutcome.Conflict);
+                }
+            }
+            if (fresh.Count == 0)
+            {
+                await tx.RollbackAsync(ct);
+                return new EntitlementBatchResult(EntitlementBatchOutcome.Duplicate);
+            }
+
+            var requiredItems = new List<string>();
+            foreach (int b in fresh)
+                if (batches[b].Requirement != null && !requiredItems.Contains(batches[b].Requirement!.Item))
+                    requiredItems.Add(batches[b].Requirement!.Item);
+            var balances = new Dictionary<string, long>(StringComparer.Ordinal);
+            foreach (string item in requiredItems) balances[item] = 0;
+            if (requiredItems.Count > 0)
+            {
+                await using var balance = new NpgsqlCommand(
+                    "select item, coalesce(sum(qty),0) from entitlement_grant " +
+                    "where player_id=$1 and item = any($2) group by item", conn, tx);
+                balance.Parameters.Add(P(NpgsqlDbType.Text, playerId));
+                balance.Parameters.Add(P(NpgsqlDbType.Array | NpgsqlDbType.Text, requiredItems.ToArray()));
+                await using var reader = await balance.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
+                    balances[reader.GetString(0)] = Saturate(reader.GetFieldValue<decimal>(1));
+            }
+
+            // Judge each new batch against what the new batches before it leave behind.
+            var rows = new List<EntitlementGrant>();
+            foreach (int b in fresh)
+            {
+                EntitlementBatch batch = batches[b];
+                if (batch.Requirement != null)
+                {
+                    if (balances[batch.Requirement.Item] < batch.Requirement.Minimum)
+                    {
+                        await tx.RollbackAsync(ct);
+                        return new EntitlementBatchResult(EntitlementBatchOutcome.InsufficientBalance);
+                    }
+                }
+                foreach (EntitlementDelta delta in batch.Deltas)
+                    if (balances.TryGetValue(delta.Item, out long tracked))
+                        balances[delta.Item] = tracked + delta.Qty;
+                rows.AddRange(expectedByBatch[b]);
+            }
+
+            await using (var insert = new NpgsqlCommand(
+                "insert into entitlement_grant (external_txn_id, player_id, item, qty, source, created_at) " +
+                "select * from unnest($1::text[], $2::text[], $3::text[], $4::bigint[], $5::text[], $6::timestamptz[])",
+                conn, tx))
+            {
+                AddRowArrays(insert, rows);
+                await insert.ExecuteNonQueryAsync(ct);
+            }
+
+            await tx.CommitAsync(ct);
+            return new EntitlementBatchResult(EntitlementBatchOutcome.Applied);
+        }
+
+        /// <summary>Bind rows as the six column arrays the <c>unnest</c> inserts above read.</summary>
+        private static void AddRowArrays(NpgsqlCommand cmd, IReadOnlyList<EntitlementGrant> rows)
+        {
+            var ids = new string[rows.Count];
+            var players = new string[rows.Count];
+            var items = new string[rows.Count];
+            var qtys = new long[rows.Count];
+            var sources = new string[rows.Count];
+            var createdAts = new DateTime[rows.Count];
+            for (int i = 0; i < rows.Count; i++)
+            {
+                ids[i] = rows[i].ExternalTxnId;
+                players[i] = rows[i].PlayerId;
+                items[i] = rows[i].Item;
+                qtys[i] = rows[i].Qty;
+                sources[i] = rows[i].Source;
+                createdAts[i] = rows[i].CreatedAt.UtcDateTime;
+            }
+            cmd.Parameters.Add(P(NpgsqlDbType.Array | NpgsqlDbType.Text, ids));
+            cmd.Parameters.Add(P(NpgsqlDbType.Array | NpgsqlDbType.Text, players));
+            cmd.Parameters.Add(P(NpgsqlDbType.Array | NpgsqlDbType.Text, items));
+            cmd.Parameters.Add(P(NpgsqlDbType.Array | NpgsqlDbType.Bigint, qtys));
+            cmd.Parameters.Add(P(NpgsqlDbType.Array | NpgsqlDbType.Text, sources));
+            cmd.Parameters.Add(P(NpgsqlDbType.Array | NpgsqlDbType.TimestampTz, createdAts));
+        }
+
         public async Task<IAsyncDisposable> AcquirePlayerMutationLockAsync(
             string playerId,
             CancellationToken ct = default)

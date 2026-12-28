@@ -93,6 +93,23 @@ namespace Kingdom.Net.Server.Accounts
 
             IReadOnlyList<EntitlementGrant> history = await _ledger.HistoryAsync(playerId, ct)
                 .ConfigureAwait(false);
+            return Project(history, packId);
+        }
+
+        /// <summary>True when this store projects from <paramref name="ledger"/> itself, so a history the
+        /// caller read from that ledger answers <see cref="Project"/> exactly as <see cref="LoadAsync"/> would.</summary>
+        internal bool ReadsFrom(IEntitlementLedger ledger) => ReferenceEquals(_ledger, ledger);
+
+        /// <summary>
+        /// The pity state the player's completed opens of <paramref name="packId"/> add up to, read
+        /// from a history the caller already holds. <see cref="BoosterPackGrantService"/> uses this so
+        /// a pack stack reads the player's history once, not once more for pity.
+        /// </summary>
+        public PackPityState Project(IReadOnlyList<EntitlementGrant> history, string packId)
+        {
+            if (history == null) throw new ArgumentNullException(nameof(history));
+            if (string.IsNullOrWhiteSpace(packId)) throw new ArgumentException("Pack id is required.", nameof(packId));
+
             string completedItem = BoosterPackGrantService.OpenedItemPrefix + packId;
             string seedItem = BoosterPackGrantService.SeedItemPrefix + packId;
             var completed = new Dictionary<string, DateTimeOffset>(StringComparer.Ordinal);

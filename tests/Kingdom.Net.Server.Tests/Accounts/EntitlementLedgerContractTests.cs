@@ -134,6 +134,101 @@ namespace Kingdom.Net.Server.Tests.Accounts
             Assert.That(row.CreatedAt, Is.EqualTo(At));
         }
 
+        /// <summary>
+        /// A pack stack writes all its cards in one call. Every row lands once, the replay lands none
+        /// and reports none new, and a list that repeats some rows lands only the new ones — that is
+        /// how a stack a crash cut short finishes (2026-12-28).
+        /// </summary>
+        [Test]
+        public async Task Grant_Many_Appends_Each_Row_Once_And_Counts_Only_New_Ones()
+        {
+            var rows = new List<EntitlementGrant>();
+            for (int i = 0; i < 70; i++)
+                rows.Add(Grant("p1", "card:" + (i % 7), 1, "pack_open", "stack-1:" + i));
+
+            int first = await Ledger.GrantManyAsync(rows);
+            int replay = await Ledger.GrantManyAsync(rows);
+            rows.Add(Grant("p1", "card:99", 1, "pack_open", "stack-1:70"));
+            int resumed = await Ledger.GrantManyAsync(rows);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(first, Is.EqualTo(70));
+                Assert.That(replay, Is.EqualTo(0));
+                Assert.That(resumed, Is.EqualTo(1));
+            });
+            Assert.That(await Ledger.HistoryAsync("p1"), Has.Count.EqualTo(71));
+            Assert.That(await Ledger.BalanceAsync("p1", "card:3"), Is.EqualTo(10));
+            Assert.That((await Ledger.FindAsync("stack-1:69"))!.CreatedAt, Is.EqualTo(At));
+        }
+
+        private static EntitlementBatch Reserve(string txn, string pack = "pack_core")
+            => new EntitlementBatch("p1", txn,
+                new[] { new EntitlementDelta(pack, -1, "pack_open") },
+                new EntitlementBalanceRequirement(pack, 1), At);
+
+        /// <summary>
+        /// Each batch in a group is judged against what the earlier ones leave: one pack covers one
+        /// reservation, not two. A refusal anywhere commits nothing.
+        /// </summary>
+        [Test]
+        public async Task Grouped_Batches_Share_One_Balance_And_Commit_All_Or_Nothing()
+        {
+            await Ledger.GrantAsync(Grant("p1", "pack_core", 1, "shop", "buy-1"));
+
+            EntitlementBatchResult refused = await Ledger.ApplyBatchesAsync(new[] { Reserve("r-1"), Reserve("r-2") });
+
+            Assert.That(refused.InsufficientBalance, Is.True);
+            Assert.That(await Ledger.HistoryAsync("p1"), Has.Count.EqualTo(1),
+                "the first reservation committed although the group was refused");
+            Assert.That(await Ledger.BalanceAsync("p1", "pack_core"), Is.EqualTo(1));
+
+            await Ledger.GrantAsync(Grant("p1", "pack_core", 1, "shop", "buy-2"));
+            EntitlementBatchResult applied = await Ledger.ApplyBatchesAsync(new[] { Reserve("r-1"), Reserve("r-2") });
+
+            Assert.That(applied.Applied, Is.True);
+            Assert.That(await Ledger.BalanceAsync("p1", "pack_core"), Is.EqualTo(0));
+            Assert.That(await Ledger.FindAsync("r-2:0"), Is.Not.Null);
+        }
+
+        /// <summary>
+        /// A group that repeats a reservation already made (a crash after it) spends nothing for it,
+        /// so the replay needs no pack of its own; a group of nothing but replays is a duplicate.
+        /// </summary>
+        [Test]
+        public async Task Grouped_Batches_Replay_Without_Spending_Again()
+        {
+            await Ledger.GrantAsync(Grant("p1", "pack_core", 2, "shop", "buy-1"));
+            Assert.That((await Ledger.ApplyBatchAsync(Reserve("r-1"))).Applied, Is.True);
+
+            EntitlementBatchResult mixed = await Ledger.ApplyBatchesAsync(new[] { Reserve("r-1"), Reserve("r-2") });
+            EntitlementBatchResult replay = await Ledger.ApplyBatchesAsync(new[] { Reserve("r-1"), Reserve("r-2") });
+
+            long left = await Ledger.BalanceAsync("p1", "pack_core");
+            int rows = (await Ledger.HistoryAsync("p1")).Count;
+            Assert.Multiple(() =>
+            {
+                Assert.That(mixed.Applied, Is.True);
+                Assert.That(replay.Duplicate, Is.True);
+                Assert.That(left, Is.EqualTo(0));
+                Assert.That(rows, Is.EqualTo(3));
+            });
+        }
+
+        [Test]
+        public async Task Grouped_Batch_Conflict_Commits_Nothing()
+        {
+            await Ledger.GrantAsync(Grant("p1", "pack_core", 2, "shop", "buy-1"));
+            Assert.That((await Ledger.ApplyBatchAsync(Reserve("r-1"))).Applied, Is.True);
+
+            EntitlementBatchResult conflict = await Ledger.ApplyBatchesAsync(
+                new[] { Reserve("r-2"), Reserve("r-1", "pack_other") });
+
+            Assert.That(conflict.Conflict, Is.True);
+            Assert.That(await Ledger.FindAsync("r-2:0"), Is.Null, "a batch before the conflict committed");
+            Assert.That(await Ledger.BalanceAsync("p1", "pack_core"), Is.EqualTo(1));
+        }
+
         [Test]
         public async Task Reused_Batch_Id_With_Different_Deltas_Is_A_Conflict()
         {

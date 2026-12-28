@@ -82,10 +82,16 @@ namespace Kingdom.Net.Server.Accounts
     ///
     /// <para>The completion marker is written <b>after</b> the slots, so its presence means "this pack is
     /// fully granted" and is what <see cref="PackOpenStatus.AlreadyOpened"/> keys off. One window
-    /// remains, and it is stated rather than papered over: a crash between step 5 and step 6 loses a
-    /// single pity tick. It cannot double-grant and it cannot lose a card; it can only make one pack not
-    /// count toward a pity clock. Closing it needs the two stores under one transaction, which is a
-    /// store-binding concern (NOR-107b), not an algorithm one.</para>
+    /// remains, and it is stated rather than papered over: with a cursor pity store, a crash between
+    /// step 5 and step 6 loses the pity ticks of the packs it wrote (a whole stack's, since a stack
+    /// saves its cursor once). It cannot double-grant and it cannot lose a card; it can only make packs
+    /// not count toward a pity clock. The production store, <see cref="LedgerPackPityStore"/>, derives
+    /// pity from the completion rows themselves, so there the window does not exist.</para>
+    ///
+    /// <para><b>A stack is one pass, not a loop.</b> Every step above runs once for all the packs in
+    /// it: one history read, one call that reserves them all, one write that lands every pack's seed,
+    /// slot and completion rows. The production ledgers make each of those calls a single statement or
+    /// transaction, so a stack's cards land together.</para>
     ///
     /// <para><b>Concurrency.</b> The ledger's per-player mutation lock spans reservation, grants, and
     /// the pity update. The in-memory adapter uses a semaphore; Postgres uses a session advisory lock,
@@ -207,7 +213,11 @@ namespace Kingdom.Net.Server.Accounts
 
             await using IAsyncDisposable gate =
                 await _ledger.AcquirePlayerMutationLockAsync(account.PlayerId, ct).ConfigureAwait(false);
-            return await OpenLockedAsync(account.PlayerId, pack, packInstanceId, ct).ConfigureAwait(false);
+            IReadOnlyList<EntitlementGrant> history =
+                await _ledger.HistoryAsync(account.PlayerId, ct).ConfigureAwait(false);
+            IReadOnlyList<PackOpenOutcome> outcomes = await OpenLockedAsync(
+                account.PlayerId, pack, new[] { packInstanceId }, history, ct).ConfigureAwait(false);
+            return outcomes[0];
         }
 
         /// <summary>
@@ -216,6 +226,17 @@ namespace Kingdom.Net.Server.Accounts
         /// distinct and ordered even when another device is also trying to open this pack line.
         /// Returns fewer than requested when the shelf became stale, and an empty list when none
         /// remain.
+        ///
+        /// <para><b>The whole stack costs a fixed handful of round trips, not a handful per pack.</b>
+        /// It reads the player's history once, rolls every pack in memory, reserves every pack in one
+        /// call and writes every card in one more. It used to read the whole history three times per
+        /// pack and write each of a pack's seven rows on its own, so ten packs were ~150 round trips
+        /// and thirty history reads, and Sam watched a stack of ten sit silent long enough to wonder
+        /// whether to tap something (2026-12-28).</para>
+        ///
+        /// <para>A pack a crash left reserved but unfinished is resumed first, even when the shelf
+        /// shows none left: its reservation already spent the pack, so the shelf count alone would
+        /// strand it.</para>
         /// </summary>
         public async Task<IReadOnlyList<PackOpenOutcome>> OpenManyAsync(
             Account account, BoosterPack pack, int count, CancellationToken ct = default)
@@ -230,51 +251,80 @@ namespace Kingdom.Net.Server.Accounts
             await using IAsyncDisposable gate =
                 await _ledger.AcquirePlayerMutationLockAsync(account.PlayerId, ct).ConfigureAwait(false);
 
-            long owned = await _ledger.BalanceAsync(account.PlayerId, pack.Id, ct).ConfigureAwait(false);
-            if (owned <= 0) return Array.Empty<PackOpenOutcome>();
+            // One read answers the shelf, the open count and (below) ownership and pity. The balances
+            // are the same signed sums BalanceAsync would answer, and the lock keeps them current.
+            IReadOnlyList<EntitlementGrant> history =
+                await _ledger.HistoryAsync(account.PlayerId, ct).ConfigureAwait(false);
+            long owned = SumQty(history, pack.Id);
+            long completed = Math.Max(0, SumQty(history, OpenedItemPrefix + pack.Id));
 
-            long completed = await _ledger
-                .BalanceAsync(account.PlayerId, OpenedItemPrefix + pack.Id, ct)
-                .ConfigureAwait(false);
-            if (completed < 0) completed = 0;
-
-            int openCount = (int)Math.Min(owned, count);
-            var outcomes = new List<PackOpenOutcome>(openCount);
-            for (int i = 0; i < openCount; i++)
+            int unfinished = 0;
+            while (unfinished < count)
             {
-                string instanceId = OpenInstancePrefix + account.PlayerId + ":" + pack.Id + ":" +
-                    (completed + i).ToString(CultureInfo.InvariantCulture);
-                outcomes.Add(await OpenLockedAsync(account.PlayerId, pack, instanceId, ct)
-                    .ConfigureAwait(false));
+                string instanceId = MintedInstanceId(account.PlayerId, pack.Id, completed + unfinished);
+                if (!Contains(history, TxnPrefix + instanceId + ReservationSuffix + ":0") ||
+                    Contains(history, TxnPrefix + instanceId))
+                    break;
+                unfinished++;
             }
-            return outcomes;
+
+            long openable = Math.Max(0, owned) + unfinished;
+            if (openable <= 0) return Array.Empty<PackOpenOutcome>();
+
+            int openCount = (int)Math.Min(openable, count);
+            var instanceIds = new string[openCount];
+            for (int i = 0; i < openCount; i++)
+                instanceIds[i] = MintedInstanceId(account.PlayerId, pack.Id, completed + i);
+            return await OpenLockedAsync(account.PlayerId, pack, instanceIds, history, ct)
+                .ConfigureAwait(false);
         }
 
-        private async Task<PackOpenOutcome> OpenLockedAsync(string playerId, BoosterPack pack,
-                                                            string packInstanceId, CancellationToken ct)
-        {
-            string instanceTxnPrefix = TxnPrefix + packInstanceId + ":";
-            string completionTxnId = TxnPrefix + packInstanceId;
+        private static string MintedInstanceId(string playerId, string packId, long index)
+            => OpenInstancePrefix + playerId + ":" + packId + ":" + index.ToString(CultureInfo.InvariantCulture);
 
-            var history = await _ledger.HistoryAsync(playerId, ct).ConfigureAwait(false);
+        /// <summary>
+        /// Open these instances, in order, from a <paramref name="history"/> read under the lock. The
+        /// write order the type remarks describe still holds, across the whole list at once: every
+        /// reservation is durable before any card row, and every card row before its completion
+        /// marker (the ledgers write the card rows as one statement, so a pack's rows land together).
+        /// </summary>
+        private async Task<IReadOnlyList<PackOpenOutcome>> OpenLockedAsync(
+            string playerId, BoosterPack pack, IReadOnlyList<string> instanceIds,
+            IReadOnlyList<EntitlementGrant> history, CancellationToken ct)
+        {
+            var outcomes = new PackOpenOutcome[instanceIds.Count];
+            PackPityState pity = _pity is LedgerPackPityStore ledgerPity && ledgerPity.ReadsFrom(_ledger)
+                ? ledgerPity.Project(history, pack.Id)
+                : await _pity.LoadAsync(playerId, pack.Id, ct).ConfigureAwait(false);
 
             // Already fully granted? The completion row is written last, so its presence is the only
             // honest "this pack is finished" signal.
-            if (Contains(history, completionTxnId))
+            var toOpen = new List<int>(instanceIds.Count);
+            for (int i = 0; i < instanceIds.Count; i++)
             {
-                var replayed = ReconstructAwards(history, instanceTxnPrefix, pack.CardCount);
-                var currentPity = await _pity.LoadAsync(playerId, pack.Id, ct).ConfigureAwait(false);
-                return new PackOpenOutcome(PackOpenStatus.AlreadyOpened, pack.Id, packInstanceId, replayed, currentPity);
+                string instanceTxnPrefix = TxnPrefix + instanceIds[i] + ":";
+                if (Contains(history, TxnPrefix + instanceIds[i]))
+                    outcomes[i] = new PackOpenOutcome(PackOpenStatus.AlreadyOpened, pack.Id, instanceIds[i],
+                        ReconstructAwards(history, instanceTxnPrefix, pack.CardCount), pity);
+                else
+                    toOpen.Add(i);
             }
+            if (toOpen.Count == 0) return outcomes;
 
-            var reservation = new EntitlementBatch(
-                playerId,
-                TxnPrefix + packInstanceId + ReservationSuffix,
-                new[] { new EntitlementDelta(pack.Id, -1, GrantSource) },
-                new EntitlementBalanceRequirement(pack.Id, 1),
-                DateTimeOffset.FromUnixTimeMilliseconds(_time.NowMs));
+            var now = DateTimeOffset.FromUnixTimeMilliseconds(_time.NowMs);
+
+            // 1 — reserve every pack in one call. A replayed reservation (a crash after it) comes back
+            //     a duplicate and costs nothing; a refusal commits none of them.
+            var reservations = new List<EntitlementBatch>(toOpen.Count);
+            foreach (int i in toOpen)
+                reservations.Add(new EntitlementBatch(
+                    playerId,
+                    TxnPrefix + instanceIds[i] + ReservationSuffix,
+                    new[] { new EntitlementDelta(pack.Id, -1, GrantSource) },
+                    new EntitlementBalanceRequirement(pack.Id, 1),
+                    now));
             EntitlementBatchResult reserved =
-                await _ledger.ApplyBatchAsync(reservation, ct).ConfigureAwait(false);
+                await _ledger.ApplyBatchesAsync(reservations, ct).ConfigureAwait(false);
             if (reserved.Conflict)
                 throw new InvalidOperationException(
                     "The pack instance id is already bound to a different entitlement reservation.");
@@ -282,60 +332,65 @@ namespace Kingdom.Net.Server.Accounts
                 throw new InvalidOperationException(
                     "The player does not own an unopened entitlement for this pack.");
 
-            history = await _ledger.HistoryAsync(playerId, ct).ConfigureAwait(false);
-            var pity = await _pity.LoadAsync(playerId, pack.Id, ct).ConfigureAwait(false);
+            // 2 — ownership as of BEFORE these instances — see the type remarks. Excluding their own
+            //     rows is what makes a half-written open re-roll identically instead of drifting. Each
+            //     pack then sees the cards the packs before it in this stack gave, exactly as it did
+            //     when each pack read the history the previous one had just written.
+            var excluded = new List<string>(toOpen.Count);
+            foreach (int i in toOpen) excluded.Add(TxnPrefix + instanceIds[i] + ":");
+            Dictionary<int, int> counts = ProjectOwnership(history, excluded);
+
             ulong seed = await _seeds.SeedAsync(playerId, pack.Id, ct).ConfigureAwait(false);
+            var pool = pack.Pool(_cards);
+            var rows = new List<EntitlementGrant>(toOpen.Count * (pack.CardCount + 2));
 
-            // Ownership as of BEFORE this instance — see the type remarks. Excluding this instance's own
-            // rows is what makes a half-written open re-roll identically instead of drifting.
-            var owned = ProjectOwnership(history, instanceTxnPrefix);
+            foreach (int i in toOpen)
+            {
+                string instanceTxnPrefix = TxnPrefix + instanceIds[i] + ":";
+                int packIndex = pity.PacksOpened;
+                var result = BoosterPackOpener.Open(pack, pool, new OwnedCardCounts(counts), pity, seed, packIndex);
 
-            int packIndex = pity.PacksOpened;
-            var result = BoosterPackOpener.Open(pack, pack.Pool(_cards), owned, pity, seed, packIndex);
-
-            var now = DateTimeOffset.FromUnixTimeMilliseconds(_time.NowMs);
-
-            // 3a — record the seed and pack index so a disputed open can be re-rolled from the ledger.
-            //      Written before the slot rows so it is present whenever any slot is durable.
-            //
-            //      BOTH VALUES GO IN `source`, and the qty is a plain 1 — see SeedSourcePrefix for
-            //      what putting a 64-bit seed in a summed column did to a live account.
-            await _ledger.GrantAsync(
-                new EntitlementGrant(
+                // 3a — record the seed and pack index so a disputed open can be re-rolled from the
+                //      ledger. Listed before the slot rows so it is present whenever any slot is.
+                //
+                //      BOTH VALUES GO IN `source`, and the qty is a plain 1 — see SeedSourcePrefix for
+                //      what putting a 64-bit seed in a summed column did to a live account.
+                rows.Add(new EntitlementGrant(
                     playerId,
                     SeedItemPrefix + pack.Id,
                     SeedRowQty,
                     SeedSourcePrefix + packIndex.ToString(CultureInfo.InvariantCulture)
                         + ":" + seed.ToString(CultureInfo.InvariantCulture),
                     instanceTxnPrefix + "seed",
-                    now),
-                ct).ConfigureAwait(false);
+                    now));
 
-            // 3b — the slots. Each carries its own derived key, so a partial write resumes cleanly.
-            for (int slot = 0; slot < result.Awards.Count; slot++)
-            {
-                var award = result.Awards[slot];
-                var grant = new EntitlementGrant(playerId, CardItemPrefix + award.CardId, 1,
-                                                 GrantSource, instanceTxnPrefix + slot, now);
-                await _ledger.GrantAsync(grant, ct).ConfigureAwait(false);
+                // 3b — the slots. Each carries its own derived key, so a partial write resumes cleanly.
+                for (int slot = 0; slot < result.Awards.Count; slot++)
+                {
+                    var award = result.Awards[slot];
+                    rows.Add(new EntitlementGrant(playerId, CardItemPrefix + award.CardId, 1,
+                                                  GrantSource, instanceTxnPrefix + slot, now));
+                    counts[award.CardId] = (counts.TryGetValue(award.CardId, out int n) ? n : 0) + 1;
+                }
+
+                // 5 — the completion marker, after every slot. The pack itself was atomically reserved
+                //     above, so this row is an audit/replay marker rather than another debit.
+                rows.Add(new EntitlementGrant(
+                    playerId, OpenedItemPrefix + pack.Id, 1, GrantSource, TxnPrefix + instanceIds[i], now));
+
+                outcomes[i] = new PackOpenOutcome(PackOpenStatus.Opened, pack.Id, instanceIds[i],
+                                                  result.Awards, result.PityAfter);
+                pity = result.PityAfter;
             }
 
-            // 5 — mark completion only after every slot is durable. The pack itself was atomically
-            // reserved before the roll, so this row is an audit/replay marker rather than another debit.
-            await _ledger.GrantAsync(
-                new EntitlementGrant(
-                    playerId,
-                    OpenedItemPrefix + pack.Id,
-                    1,
-                    GrantSource,
-                    completionTxnId,
-                    now),
-                ct).ConfigureAwait(false);
+            // 3–5 for every pack, in one write.
+            await _ledger.GrantManyAsync(rows, ct).ConfigureAwait(false);
 
-            // 6 — advance the clocks.
-            await _pity.SaveAsync(playerId, pack.Id, result.PityAfter, ct).ConfigureAwait(false);
+            // 6 — advance the clocks. The production store derives them from the completion rows just
+            //     written, so this is a no-op there; a cursor store takes the stack's final state.
+            await _pity.SaveAsync(playerId, pack.Id, pity, ct).ConfigureAwait(false);
 
-            return new PackOpenOutcome(PackOpenStatus.Opened, pack.Id, packInstanceId, result.Awards, result.PityAfter);
+            return outcomes;
         }
 
         // ── ledger projections ───────────────────────────────────────────────────────────────
@@ -343,16 +398,17 @@ namespace Kingdom.Net.Server.Accounts
         /// <summary>
         /// Copies of each card the player holds, from the signed sum of their <c>card:</c> grants —
         /// the same projection rule the ledger uses for any balance (a refund is a negative grant).
-        /// Rows belonging to <paramref name="excludeTxnPrefix"/> are ignored; see the type remarks.
+        /// Rows under any of <paramref name="excludeTxnPrefixes"/> are ignored; see the type remarks.
         /// </summary>
-        private static OwnedCardCounts ProjectOwnership(IReadOnlyList<EntitlementGrant> history, string excludeTxnPrefix)
+        private static Dictionary<int, int> ProjectOwnership(IReadOnlyList<EntitlementGrant> history,
+                                                             IReadOnlyList<string> excludeTxnPrefixes)
         {
             var counts = new Dictionary<int, int>();
             for (int i = 0; i < history.Count; i++)
             {
                 var row = history[i];
                 if (row.Item == null || !row.Item.StartsWith(CardItemPrefix, StringComparison.Ordinal)) continue;
-                if (row.ExternalTxnId != null && row.ExternalTxnId.StartsWith(excludeTxnPrefix, StringComparison.Ordinal)) continue;
+                if (row.ExternalTxnId != null && StartsWithAny(row.ExternalTxnId, excludeTxnPrefixes)) continue;
 
                 // The ledger item is "card:<number>". A row whose suffix is not a number is a
                 // pre-migration grant carrying a handle; it is SKIPPED rather than guessed at, so a
@@ -360,7 +416,22 @@ namespace Kingdom.Net.Server.Accounts
                 if (!int.TryParse(row.Item.Substring(CardItemPrefix.Length), out int cardId)) continue;
                 counts[cardId] = (counts.TryGetValue(cardId, out int n) ? n : 0) + (int)row.Qty;
             }
-            return new OwnedCardCounts(counts);
+            return counts;
+        }
+
+        private static bool StartsWithAny(string value, IReadOnlyList<string> prefixes)
+        {
+            for (int i = 0; i < prefixes.Count; i++)
+                if (value.StartsWith(prefixes[i], StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        private static long SumQty(IReadOnlyList<EntitlementGrant> history, string item)
+        {
+            long sum = 0;
+            for (int i = 0; i < history.Count; i++)
+                if (history[i].Item == item) sum += history[i].Qty;
+            return sum;
         }
 
         /// <summary>
