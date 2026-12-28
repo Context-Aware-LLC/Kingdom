@@ -56,6 +56,7 @@ namespace Kingdom.Editor
                 ["SpellEffects"] = ApplySpellEffectSheet,
                 ["HpFrames"] = ApplyUiFrame,
                 ["currency"] = ApplyCurrencyIcon,
+                ["Forge"] = ApplyForge,
             };
 
         void OnPreprocessTexture()
@@ -240,6 +241,14 @@ namespace Kingdom.Editor
         static void ApplyCurrencyIcon(TextureImporter importer)
         {
             ApplyMinifiedIcon(importer);
+            importer.filterMode = FilterMode.Trilinear;
+        }
+
+        // Crafting forge (Assets/Art/UI/Crafting/Forge/): 512-1024px power-of-two squares, the crystal
+        // drawn down to burst-shard size, so mips ON and trilinear.
+        static void ApplyForge(TextureImporter importer)
+        {
+            ApplyUiAtlas(importer, mips: true);
             importer.filterMode = FilterMode.Trilinear;
         }
 

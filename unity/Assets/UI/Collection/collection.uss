@@ -1464,11 +1464,69 @@
 
 .craft-cardpane {
     align-items: center;
+    justify-content: center;
     flex-shrink: 0;
-    margin-right: var(--space-8);
+    margin-right: var(--space-4);
+}
+
+/* The forge stands between the card and the two actions. CraftForge sizes it to the largest square
+ * its pane holds; everything on it is placed in percentages of that square, off the art's own
+ * anchors (crystal centre 50%, 35%). */
+.craft-forge-pane {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+}
+.craft-forge {
+    flex-shrink: 0;
+    background-image: url("/Assets/Art/UI/Crafting/Forge/forge-idle.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+.craft-forge__charged {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    background-image: url("/Assets/Art/UI/Crafting/Forge/forge-charged.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+.craft-forge__crystal {
+    position: absolute;
+    left: 36.5%;
+    top: 21.5%;
+    width: 27%;
+    height: 27%;
+    background-image: url("/Assets/Art/UI/Crafting/Forge/craft-crystal.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+/* One cell of a 4x4 sheet; CraftForge steps the background position. */
+.craft-forge__tendrils {
+    position: absolute;
+    left: 24%;
+    top: 9%;
+    width: 52%;
+    height: 52%;
+    background-image: url("/Assets/Art/UI/Crafting/Forge/craft-tendrils-4x4.png");
+    background-size: 400% 400%;
+    background-repeat: no-repeat;
+}
+.craft-forge__tendrils--far {
+    opacity: 0;
+    scale: -1.12 1.12;
+}
+.craft-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
 }
 .craft-card-face {
-    /* CraftModal fits the face to the full body height. */
+    /* CraftModal fits the face to the body. */
     flex-shrink: 0;
     background-color: var(--surface-3);   /* shows through until the bake resolves */
     border-radius: var(--space-2);
@@ -1487,22 +1545,22 @@
     margin-left: var(--space-6);
 }
 
-/* The two opposite actions share the body's full height. Stacking them forced each panel below its
- * content height; UI Toolkit shrank the panel boxes while their labels and buttons painted through
- * one another. Equal widths keep Render and Reduce peers without sacrificing vertical room. */
+/* Render over Reduce, in a column beside the forge. Each half must keep its content height: UI
+ * Toolkit shrinks a panel box below its content and lets labels and buttons paint through one
+ * another, so the padding and gaps here are tight on purpose. */
 .craft-halves {
-    flex-direction: row;
-    flex-grow: 1;
-    flex-basis: 0;
-    min-width: 0;
+    width: 25%;
+    min-width: 340px;
+    flex-shrink: 0;
+    margin-left: var(--space-4);
     justify-content: space-between;
 }
 .craft-half {
-    width: 49%;
     flex-grow: 1;
+    flex-basis: 0;
     background-color: transparent;
     border-radius: var(--space-2);
-    padding: var(--space-6);
+    padding: var(--space-3) var(--space-4);
     margin-bottom: 0;
     justify-content: center;
 }

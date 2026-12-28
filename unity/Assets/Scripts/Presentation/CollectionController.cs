@@ -1413,7 +1413,7 @@ namespace Kingdom.Presentation
                 if (!CraftIsCurrent(def, version, ct)) return;
                 if (reply.Applied && synced)
                 {
-                    await _craftModal.PlayConfirmedCraftAsync(render, ct);
+                    await _craftModal.PlayConfirmedCraftAsync(render, reply.CopiesOwned, reply.Shards, ct);
                     if (!CraftIsCurrent(def, version, ct)) return;
                     ShowCraft(def, reply);
                     _craftModal.Close();

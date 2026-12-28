@@ -112,7 +112,7 @@
                 </ui:VisualElement>
                 <ui:VisualElement class="craft-wallet">
                     <ui:Label name="craft-shard-balance" text="0" class="craft-wallet-value"/>
-                    <ui:VisualElement class="craft-shard-icon craft-shard-icon--wallet" tooltip="Shards"/>
+                    <ui:VisualElement name="craft-wallet-icon" class="craft-shard-icon craft-shard-icon--wallet" tooltip="Shards"/>
                 </ui:VisualElement>
                 <ui:Button name="craft-spares" text="Reduce Spares" class="col-button craft-spares chrome-button chrome-button--secondary"/>
                 <ui:Button name="craft-close" text="Close" class="col-button chrome-button chrome-button--secondary emb-back"/>
@@ -124,6 +124,14 @@
             <ui:VisualElement class="craft-body">
                 <ui:VisualElement class="craft-cardpane">
                     <ui:VisualElement name="craft-card-face" class="craft-card-face"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="craft-forge-pane" picking-mode="Ignore" class="craft-forge-pane">
+                    <ui:VisualElement name="craft-forge" picking-mode="Ignore" class="craft-forge">
+                        <ui:VisualElement name="craft-forge-charged" picking-mode="Ignore" class="craft-forge__charged"/>
+                        <ui:VisualElement name="craft-forge-tendrils-far" picking-mode="Ignore" class="craft-forge__tendrils craft-forge__tendrils--far"/>
+                        <ui:VisualElement name="craft-forge-tendrils" picking-mode="Ignore" class="craft-forge__tendrils"/>
+                        <ui:VisualElement name="craft-forge-crystal" picking-mode="Ignore" class="craft-forge__crystal"/>
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="craft-halves">
                     <ui:VisualElement name="craft-render-half" class="craft-half chrome-panel chrome-panel--recessed">
@@ -153,6 +161,7 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement name="craft-stage" picking-mode="Ignore" class="craft-stage"/>
             <ui:VisualElement picking-mode="Ignore" class="craft-loading">
                 <ui:VisualElement name="craft-loading-icon" picking-mode="Ignore" class="craft-loading-icon"/>
             </ui:VisualElement>

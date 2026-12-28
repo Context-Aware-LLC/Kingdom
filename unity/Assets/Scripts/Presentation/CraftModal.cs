@@ -70,6 +70,7 @@ namespace Kingdom.Presentation
         private int _reduceCount = 1;
 
         private readonly CardFaceBaker _baker;
+        private readonly CraftForge _forge;
         private Texture2D _cardTexture;
 
         private CardDefinition _card;
@@ -122,7 +123,8 @@ namespace Kingdom.Presentation
             }
             _retry?.RegisterCallback<ClickEvent>(_ => RefreshRequested?.Invoke(_card));
 
-            _cardFace?.parent.RegisterCallback<GeometryChangedEvent>(_ => FitCardToHeight());
+            _forge = new CraftForge(rootPlate, _cardFace);
+            _cardFace?.parent.parent.RegisterCallback<GeometryChangedEvent>(_ => FitCard());
 
             _renderHalf = rootPlate.Q<VisualElement>("craft-render-half");
             _renderButton = rootPlate.Q<Button>("craft-render-button");
@@ -170,7 +172,8 @@ namespace Kingdom.Presentation
             _renderHalf != null && _renderButton != null && _renderCost != null && _renderNote != null &&
             _reduceHalf != null && _reduceButton != null && _reducePayout != null && _reduceNote != null &&
             _reduceLess != null && _reduceMore != null && _reduceCountLabel != null &&
-            _status != null && _retry != null && _close != null && _spares != null && _loadingIcon != null;
+            _status != null && _retry != null && _close != null && _spares != null && _loadingIcon != null &&
+            _forge.IsBound;
 
         /// <summary>
         /// Show the modal for one card, drawn entirely from the two offers.
@@ -185,6 +188,8 @@ namespace Kingdom.Presentation
             if (_card != def) _cardTexture = null;
             _card = def;
             _submitting = false;
+            _forge.SetWaiting(false);
+            _forge.SetRunning(true);
             _balancesUnknown = false;
             _close?.SetEnabled(true);
             _spares?.SetEnabled(true);
@@ -239,28 +244,39 @@ namespace Kingdom.Presentation
         {
             if (_submitting) return;
             SetLoading(false);
+            _forge.SetRunning(false);
             _card = null;
             if (_modal != null) _modal.style.display = DisplayStyle.None;
             if (_scrim != null) _scrim.style.display = DisplayStyle.None;
         }
 
-        private void FitCardToHeight()
+        private void FitCard()
         {
-            if (_cardFace?.parent == null) return;
+            VisualElement body = _cardFace?.parent?.parent;
+            if (body == null) return;
 
-            // Fill the body height at the baked collection face's proportions.
-            float height = _cardFace.parent.contentRect.height;
-            if (float.IsNaN(height) || float.IsInfinity(height) || height <= 0f) return;
+            // Fill the body height at the baked collection face's proportions, up to the share of
+            // the width that leaves the forge and the two halves their room on a 4:3 screen.
+            Rect room = body.contentRect;
+            if (float.IsNaN(room.height) || float.IsInfinity(room.height) || room.height <= 0f) return;
 
-            float width = height * CardWall.TileWidth / CardWall.TileHeight;
+            const float ratio = (float)CardWall.TileWidth / CardWall.TileHeight;
+            float width = Mathf.Min(room.height * ratio, room.width * 0.34f);
+            float height = width / ratio;
             if (!Mathf.Approximately(_cardFace.resolvedStyle.height, height))
                 _cardFace.style.height = height;
             if (!Mathf.Approximately(_cardFace.resolvedStyle.width, width))
                 _cardFace.style.width = width;
         }
 
-        public Task PlayConfirmedCraftAsync(bool render, CancellationToken ct)
-            => CraftCardEffect.PlayAsync(_cardFace, _cardTexture, render, ct);
+        /// <summary>Plays a craft the server has already applied. Its count and balance replace the
+        /// old ones as the animation lands.</summary>
+        public Task PlayConfirmedCraftAsync(bool render, int copiesOwned, long shardBalance, CancellationToken ct)
+            => _forge.PlayAsync(_cardTexture, render, copiesOwned > 0, () =>
+            {
+                _shardBalance.text = shardBalance.ToString();
+                _copiesOwned.text = Loc.Plural("craft_copies_owned", copiesOwned, copiesOwned);
+            }, ct);
 
         private void Commit(Action<CardDefinition> handler)
         {
@@ -302,6 +318,7 @@ namespace Kingdom.Presentation
         {
             SetLoading(unknown);
             _submitting = submitting;
+            _forge.SetWaiting(submitting);
             _close?.SetEnabled(!submitting);
             _spares?.SetEnabled(!submitting);
             _renderButton.SetEnabled(false);

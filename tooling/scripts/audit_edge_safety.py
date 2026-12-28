@@ -182,6 +182,15 @@ ROOT_EXCEPTIONS = {
 }
 
 ELEMENT_INTERNAL = {
+    'craft-forge__charged':
+        'non-interactive art layer inside #craft-forge; offsets are forge-local',
+    'craft-forge__crystal':
+        'non-interactive art layer inside #craft-forge, placed by the art\'s own anchor',
+    'craft-forge__tendrils':
+        'non-interactive art layers inside #craft-forge, centred on the crystal',
+    'vault-ghost__pulse':
+        'non-interactive pulse parented to the dragged pack ghost by PackRackDrag.Pulse; '
+        'left/top are ghost-local',
     'reveal-card__light':
         'non-interactive light mesh parented to a reveal-card by PackRevealPanel; '
         'negative offsets extend behind that card, not against the screen edge',

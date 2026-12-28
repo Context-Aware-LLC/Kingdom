@@ -222,7 +222,8 @@ namespace Kingdom.Editor
                 // Edit mode does not play the recording. Attach a clip to the real narrator
                 // so we can verify the tap clears it before the closing animation completes.
                 var voice = NarratorVoice.Create();
-                var source = voice.GetComponent<AudioSource>() ?? voice.gameObject.AddComponent<AudioSource>();
+                // Not ??: in the Editor a missing component comes back as an object that only == calls null.
+                if (!voice.TryGetComponent(out AudioSource source)) source = voice.gameObject.AddComponent<AudioSource>();
                 Set(voice, "_source", source);
                 var clip = AudioClip.Create("Tutorial test narration", 44100, 1, 44100, false);
                 try
