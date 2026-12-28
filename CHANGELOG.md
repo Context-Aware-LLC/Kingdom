@@ -3,6 +3,21 @@
 All notable changes to Kingdom of Bad Ideas are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.0.30] - 2026-12-28
+
+### Changed
+
+- Crafting has a new look. Your card stands beside an animated forge: rendering a card sends it out
+  of the forge, and reducing one breaks it into shards that fly to your balance.
+- Hero power effects are bigger and brighter.
+- The pack counter is larger and pulses each time you add a pack.
+- The Collection's Filters tip is now spoken.
+
+### Fixed
+
+- Closing a tutorial tip stops its narration right away.
+- Reducing a large number of spare cards waits longer for the result before reporting a problem.
+
 ## [0.0.29] - 2026-12-12
 
 ### Added
