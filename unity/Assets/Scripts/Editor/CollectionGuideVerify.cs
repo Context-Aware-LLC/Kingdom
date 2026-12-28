@@ -124,7 +124,7 @@ namespace Kingdom.Editor
             screen.Tap("query-toggle", touch);
             Require(lesson.IsShowing && !screen.Root.Q<Button>("decks-button").ClassListContains("col-guide"),
                 "Filters lesson opens before Decks is highlighted");
-            screen.DismissAfterNarration(lesson, touch);
+            screen.DismissDuringNarration(lesson, touch);
             screen.Expect("query-toggle", "guide_close_filters");
             Require(screen.Root.Q("query-scrim").pickingMode == PickingMode.Position
                 && !screen.Root.Q<Button>("decks-button").ClassListContains("col-guide"), "open Filters intercepts Decks and highlights only Close Filters");
@@ -215,22 +215,32 @@ namespace Kingdom.Editor
                 Require(lesson.IsShowing == remainsShowing, "scroll advances after tapping " + button);
             }
 
-            public void DismissAfterNarration(FirstRunTidbit lesson, bool touch)
+            public void DismissDuringNarration(FirstRunTidbit lesson, bool touch)
             {
                 var scroll = (ProclamationScroll)Get(lesson, "_scroll");
                 FinishMotion(scroll);
-                // This edit-mode panel has no audio source. Drive the playback-completion
-                // signal independently of the tap and the scroll's own animation.
-                Set(lesson, "_awaitingVoice", true);
-                Tap("btn-tidbit-done", touch);
-                Require(lesson.IsShowing && !scroll.IsMoving
-                    && !FirstRunMarkers.Has(FirstRunMarkers.Tidbit("filters"))
-                    && !Root.Q<Button>("btn-tidbit-done").enabledInHierarchy,
-                    "an early tap waits on the open lesson without recording it or changing the guide");
-                Call(lesson, "OnVoiceFinished");
-                FinishMotion(scroll);
-                Require(!lesson.IsShowing && FirstRunMarkers.Has(FirstRunMarkers.Tidbit("filters")),
-                    "the queued tap advances once when narration ends");
+                // Edit mode does not play the recording. Attach a clip to the real narrator
+                // so we can verify the tap clears it before the closing animation completes.
+                var voice = NarratorVoice.Create();
+                var source = voice.GetComponent<AudioSource>() ?? voice.gameObject.AddComponent<AudioSource>();
+                Set(voice, "_source", source);
+                var clip = AudioClip.Create("Tutorial test narration", 44100, 1, 44100, false);
+                try
+                {
+                    source.clip = clip;
+                    Set(lesson, "_voice", voice);
+                    Tap("btn-tidbit-done", touch);
+                    Require(source.clip == null && lesson.IsShowing && scroll.IsMoving
+                        && FirstRunMarkers.Has(FirstRunMarkers.Tidbit("filters")),
+                        "Got it stops narration and starts closing without a playback-completion signal");
+                    FinishMotion(scroll);
+                    Require(!lesson.IsShowing, "the scroll rolls shut after the tap");
+                }
+                finally
+                {
+                    if (voice != null) voice.Close();
+                    Object.DestroyImmediate(clip);
+                }
             }
 
             private void FinishMotion(ProclamationScroll scroll)
