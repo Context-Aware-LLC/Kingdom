@@ -50,11 +50,11 @@ name: Kingdom CI — determinism gates
 # saves ~2%. Do not re-propose it as the fix; it is generic advice that does not apply here.
 #
 # WHAT REPLACES IT. `tools/ci/gates.ps1` runs this exact stage list locally, free, in ~90s — it
-# is the pre-push gate now, alongside `unity-compile.ps1` for the Unity half. The daily schedule
-# below is the regression net; `workflow_dispatch` is how you gate something that matters (it
+# is the pre-push gate now, alongside `unity-compile.ps1` for the Unity half. The retired daily
+# schedule was the regression net; `workflow_dispatch` is how you gate something that matters (it
 # accepts a branch, so you can point it at a PR head).
 #
-# ACCEPTED RISK. Solo developer, no stakeholders, pre-release. Master can go red between daily
+# ACCEPTED RISK. Solo developer, no stakeholders, pre-release. Master can go red between manual
 # runs and that is a deliberate trade against a metered bill, NOT an oversight.
 #
 # RETIREMENT TRIGGER: a paid plan, a second developer, or anything with a stakeholder. Restore
@@ -68,8 +68,6 @@ on:
         description: "Also run the slow Category=Nightly corpus"
         type: boolean
         default: false
-  schedule:
-    - cron: "0 9 * * *"   # 09:00 UTC daily — the one scheduled full pass
 
 # The pre-2026-08-13 triggers, kept verbatim so restoring them is a copy rather than a rewrite:
 #
@@ -94,7 +92,7 @@ on:
     # signal. Hours later the budget math above retired the remaining triggers outright.
 
 # Supersede in-flight runs of the SAME pull request. Dormant while the triggers above are
-# schedule/dispatch only — kept because it is the thing that makes `pull_request` affordable
+# dispatch only — kept because it is the thing that makes `pull_request` affordable
 # to restore, and rediscovering it would cost another billing cycle. Without this, three commits pushed to a PR
 # in ten minutes bought three full pipelines, two of them gating code already replaced —
 # measured, 57 superseded runs and ~228 billed minutes in the Aug 1-13 cycle alone.
@@ -321,8 +319,8 @@ jobs:
       # [Category("Nightly")] is still excluded from every stage above: it is the slow corpus
       # (BotSeatRunnerTests plays a real bot-vs-bot match through 500-2000ms human-pacing delays,
       # ~2m30s) in a suite that is millisecond-scale everywhere else — Sam's ruling 2026-08-09,
-      # ai-opponent-matchmaking-fallback. It runs on the daily tick, or on demand via the
-      # `nightly` dispatch input when chasing a Nightly-only regression.
+      # ai-opponent-matchmaking-fallback. It runs on demand via the `nightly` dispatch input
+      # when chasing a Nightly-only regression.
       # REMOVED 2026-08-18 with the rest of the .NET suites — BotSeatRunnerTests and the whole
       # Category=Nightly corpus are in the archive. The live bot-vs-bot coverage it provided is
       # still exercised by Stage 5b's NetSoak run, which plays real networked matches.
