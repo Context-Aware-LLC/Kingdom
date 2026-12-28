@@ -40,6 +40,58 @@ namespace Kingdom.Net.Server.Accounts
         Task<EntitlementBatchResult> ApplyBatchAsync(EntitlementBatch batch, CancellationToken ct = default);
 
         /// <summary>
+        /// Append many grants, each idempotent on its own <see cref="EntitlementGrant.ExternalTxnId"/>
+        /// exactly as <see cref="GrantAsync"/> is, and return how many were new. The two ledgers write
+        /// the whole list as ONE statement, so it lands all at once or not at all and costs one round
+        /// trip however long it is.
+        ///
+        /// <para><b>This default is a plain loop over <see cref="GrantAsync"/></b> — correct, but one
+        /// round trip per row and not atomic. It exists so a test double that wraps a ledger keeps
+        /// compiling and keeps seeing each row go through its own <see cref="GrantAsync"/> (that is
+        /// how the pack-open crash fixture stops a write partway). Production ledgers override it.</para>
+        /// </summary>
+        async Task<int> GrantManyAsync(IReadOnlyList<EntitlementGrant> grants, CancellationToken ct = default)
+        {
+            if (grants == null) throw new ArgumentNullException(nameof(grants));
+            int applied = 0;
+            for (int i = 0; i < grants.Count; i++)
+                if ((await GrantAsync(grants[i], ct).ConfigureAwait(false)).Outcome == GrantOutcome.Applied)
+                    applied++;
+            return applied;
+        }
+
+        /// <summary>
+        /// Apply several batches for ONE player as a single unit. Each batch is judged as
+        /// <see cref="ApplyBatchAsync"/> would judge it, in list order, against the balances the
+        /// batches before it leave behind (two batches that each need one pack need two packs).
+        ///
+        /// <para>If every batch is new or an exact replay, the new ones commit together and the answer
+        /// is <see cref="EntitlementBatchOutcome.Applied"/> (<see cref="EntitlementBatchOutcome.Duplicate"/>
+        /// when all of them were replays). If any batch is a <see cref="EntitlementBatchOutcome.Conflict"/>
+        /// or <see cref="EntitlementBatchOutcome.InsufficientBalance"/>, the answer is that outcome and
+        /// <b>nothing</b> commits in the two ledgers, which override this.</para>
+        ///
+        /// <para><b>This default applies the batches one by one</b> and stops at the first refusal, so
+        /// the batches before it stay applied. It is atomic per batch only, which is the posture a
+        /// caller looping <see cref="ApplyBatchAsync"/> had anyway. Production ledgers override it.</para>
+        /// </summary>
+        async Task<EntitlementBatchResult> ApplyBatchesAsync(
+            IReadOnlyList<EntitlementBatch> batches, CancellationToken ct = default)
+        {
+            if (batches == null) throw new ArgumentNullException(nameof(batches));
+            bool anyApplied = false;
+            for (int i = 0; i < batches.Count; i++)
+            {
+                EntitlementBatchResult result = await ApplyBatchAsync(batches[i], ct).ConfigureAwait(false);
+                if (result.Applied) anyApplied = true;
+                else if (!result.Duplicate) return result;
+            }
+            return new EntitlementBatchResult(anyApplied
+                ? EntitlementBatchOutcome.Applied
+                : EntitlementBatchOutcome.Duplicate);
+        }
+
+        /// <summary>
         /// Hold an exclusive per-player gate across a workflow that spans multiple ledger calls or
         /// another store. The Postgres adapter binds this to a session advisory lock, so the scope is
         /// process-independent and is released if the owning connection/process dies.
@@ -141,6 +193,92 @@ namespace Kingdom.Net.Server.Accounts
                     _log.Add(grant);
                 }
                 return Task.FromResult(new EntitlementBatchResult(EntitlementBatchOutcome.Applied));
+            }
+        }
+
+        public Task<int> GrantManyAsync(IReadOnlyList<EntitlementGrant> grants, CancellationToken ct = default)
+        {
+            if (grants == null) throw new ArgumentNullException(nameof(grants));
+            for (int i = 0; i < grants.Count; i++)
+                if (string.IsNullOrEmpty(grants[i].ExternalTxnId))
+                    throw new ArgumentException(
+                        "A grant must carry a non-empty external transaction id; it is the idempotency key.",
+                        nameof(grants));
+
+            lock (_lock)
+            {
+                int applied = 0;
+                for (int i = 0; i < grants.Count; i++)
+                {
+                    if (!_txnIds.Add(grants[i].ExternalTxnId)) continue;
+                    _log.Add(grants[i]);
+                    applied++;
+                }
+                return Task.FromResult(applied);
+            }
+        }
+
+        public Task<EntitlementBatchResult> ApplyBatchesAsync(
+            IReadOnlyList<EntitlementBatch> batches, CancellationToken ct = default)
+        {
+            if (batches == null) throw new ArgumentNullException(nameof(batches));
+            for (int b = 0; b < batches.Count; b++)
+            {
+                if (batches[b] == null) throw new ArgumentNullException(nameof(batches));
+                if (batches[b].PlayerId != batches[0].PlayerId)
+                    throw new ArgumentException("Every batch in one call must be for the same player.", nameof(batches));
+            }
+
+            lock (_lock)
+            {
+                var fresh = new List<EntitlementBatch>(batches.Count);
+                for (int b = 0; b < batches.Count; b++)
+                {
+                    EntitlementBatch batch = batches[b];
+                    var expected = new List<EntitlementGrant>(batch.Deltas.Count);
+                    var existing = new List<EntitlementGrant>();
+                    for (int i = 0; i < batch.Deltas.Count; i++)
+                    {
+                        EntitlementGrant wanted = batch.GrantAt(i);
+                        expected.Add(wanted);
+                        if (!_txnIds.Contains(wanted.ExternalTxnId)) continue;
+                        EntitlementGrant? found = _log.FirstOrDefault(g => g.ExternalTxnId == wanted.ExternalTxnId);
+                        if (found != null) existing.Add(found);
+                    }
+                    if (existing.Count == 0) { fresh.Add(batch); continue; }
+                    if (!SameRows(expected, existing))
+                        return Task.FromResult(new EntitlementBatchResult(EntitlementBatchOutcome.Conflict));
+                }
+
+                // Judge each new batch against the balance the new batches before it leave behind.
+                var pending = new Dictionary<string, long>(StringComparer.Ordinal);
+                for (int b = 0; b < fresh.Count; b++)
+                {
+                    EntitlementBatch batch = fresh[b];
+                    if (batch.Requirement != null)
+                    {
+                        string item = batch.Requirement.Item;
+                        long balance = pending.TryGetValue(item, out long moved) ? moved : 0;
+                        foreach (EntitlementGrant grant in _log)
+                            if (grant.PlayerId == batch.PlayerId && grant.Item == item)
+                                balance += grant.Qty;
+                        if (balance < batch.Requirement.Minimum)
+                            return Task.FromResult(new EntitlementBatchResult(EntitlementBatchOutcome.InsufficientBalance));
+                    }
+                    foreach (EntitlementDelta delta in batch.Deltas)
+                        pending[delta.Item] = (pending.TryGetValue(delta.Item, out long sum) ? sum : 0) + delta.Qty;
+                }
+
+                for (int b = 0; b < fresh.Count; b++)
+                    for (int i = 0; i < fresh[b].Deltas.Count; i++)
+                    {
+                        EntitlementGrant grant = fresh[b].GrantAt(i);
+                        _txnIds.Add(grant.ExternalTxnId);
+                        _log.Add(grant);
+                    }
+                return Task.FromResult(new EntitlementBatchResult(fresh.Count > 0
+                    ? EntitlementBatchOutcome.Applied
+                    : EntitlementBatchOutcome.Duplicate));
             }
         }
 
