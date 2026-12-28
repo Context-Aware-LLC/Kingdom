@@ -34,7 +34,7 @@ namespace Kingdom.Presentation
     /// <para><b>The scroll is <see cref="ProclamationScroll"/></b>, wrapped around the
     /// <c>tidbit-card</c> block every host carries, so the hosts' markup did not change.</para>
     ///
-    /// <para><b><c>onDone</c> runs after narration and after the scroll has rolled shut.</b>
+    /// <para><b>Got it stops narration immediately; <c>onDone</c> runs once the scroll rolls shut.</b>
     /// <see cref="IsShowing"/> stays true until then.</para>
     /// </summary>
     public sealed class FirstRunTidbit
@@ -52,8 +52,6 @@ namespace Kingdom.Presentation
         private readonly Button _skipTutorial;
         private readonly IUiSpriteProvider _sprites;
         private NarratorVoice _voice;
-        private bool _awaitingVoice;
-        private bool _advanceAfterVoice;
 
         private readonly List<Tidbit> _queue = new List<Tidbit>();
         private Action _onDone;
@@ -199,12 +197,8 @@ namespace Kingdom.Presentation
             // A tap while the scroll is still moving is a tap on a button that is half behind a
             // roller; it is not the player saying they have read it.
             if (!IsShowing || _queue.Count == 0 || _scroll?.IsMoving == true) return;
-            if (_awaitingVoice)
-            {
-                _advanceAfterVoice = true;
-                _done?.SetEnabled(false);
-                return;
-            }
+            // Cancel loading as well as playback so the dismissed line cannot start late.
+            _voice?.Stop();
 
             // Recorded here rather than in Render: a beat is seen when the player says so.
             FirstRunMarkers.Mark(FirstRunMarkers.Tidbit(_queue[0].Id));
@@ -273,17 +267,7 @@ namespace Kingdom.Presentation
             string voice = _queue[0].VoiceAddress;
             if (string.IsNullOrEmpty(voice) || !Application.isPlaying) return;
             _voice ??= NarratorVoice.Create();
-            _awaitingVoice = true;
-            _voice.Play(voice, onFinished: OnVoiceFinished);
-        }
-
-        private void OnVoiceFinished()
-        {
-            _awaitingVoice = false;
-            if (!_advanceAfterVoice) return;
-            _advanceAfterVoice = false;
-            _done?.SetEnabled(true);
-            Advance();
+            _voice.Play(voice);
         }
 
         /// <summary>Every proclamation is sealed once it is open: the wax lands on the sheet's
@@ -314,9 +298,6 @@ namespace Kingdom.Presentation
                 _skipTutorial.style.display = DisplayStyle.None;
             }
             IsShowing = false;
-            _awaitingVoice = false;
-            _advanceAfterVoice = false;
-            _done?.SetEnabled(true);
             if (_voice != null) _voice.Close();
             _voice = null;
             _scroll?.Stop();
